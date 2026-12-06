@@ -1,0 +1,16 @@
+\begin{tabular}{lccc}
+\toprule
+Variante & F1-macro (média $\pm$ dp) & $\Delta$ face ao completo & Folds acima \\
+\midrule
+completo (lemas + AO90 + stopwords; só resumo; uni+bigramas) & 0{,}846 $\pm$ 0{,}017 & +0{,}000 $\pm$ 0{,}000 & 0/5 \\
+sem normalização AO90 & 0{,}847 $\pm$ 0{,}016 & +0{,}001 $\pm$ 0{,}002 & 4/5 \\
+stemming RSLP em vez de lemas & 0{,}844 $\pm$ 0{,}017 & $-$0{,}002 $\pm$ 0{,}004 & 2/5 \\
+sem stemming nem lemas (tokens) & 0{,}831 $\pm$ 0{,}020 & $-$0{,}015 $\pm$ 0{,}021 & 1/5 \\
+sem stopwords NLTK & 0{,}834 $\pm$ 0{,}016 & $-$0{,}012 $\pm$ 0{,}021 & 2/5 \\
+só unigramas & 0{,}847 $\pm$ 0{,}013 & +0{,}002 $\pm$ 0{,}017 & 2/5 \\
+resumo + título & 0{,}850 $\pm$ 0{,}015 & +0{,}004 $\pm$ 0{,}003 & 5/5 \\
+resumo + palavras-chave & 0{,}848 $\pm$ 0{,}015 & +0{,}002 $\pm$ 0{,}007 & 3/5 \\
+SEM remoção das menções à escola/curso (mede a fuga) & 0{,}846 $\pm$ 0{,}018 & +0{,}001 $\pm$ 0{,}007 & 4/5 \\
+treino e validação só com teses (sem relatórios) & 0{,}817 $\pm$ 0{,}019 & $-$0{,}010 $\pm$ 0{,}008 & 0/5 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,7 @@
+modelo_a,modelo_b,diferenca,ic_inf,ic_sup,p_a_nao_melhor
+linear_svc,baseline_maioritaria,0.7934,0.7552,0.8272,0.0
+linear_svc,baseline_estratificada,0.7622,0.7239,0.7961,0.0
+linear_svc,complement_nb,0.0787,0.041,0.1125,0.0
+linear_svc,regressao_logistica,0.0048,-0.0226,0.0281,0.349
+linear_svc,regressao_logistica_embeddings,0.1067,0.0619,0.1546,0.0
+linear_svc,linear_svc_tfidf_embeddings,0.0176,-0.0028,0.0476,0.074

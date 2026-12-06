@@ -1,0 +1,85 @@
+modelo,escola,documentos_teste,f1,ic95_inf,ic95_sup
+baseline_maioritaria,Escola de Engenharia,1525,0.5697,0.5526,0.585
+baseline_maioritaria,Instituto de Educação,518,0.0,0.0,0.0
+baseline_maioritaria,"Escola de Economia, Gestão e Ciência Política",464,0.0,0.0,0.0
+baseline_maioritaria,Escola de Ciências,306,0.0,0.0,0.0
+baseline_maioritaria,Instituto de Ciências Sociais,261,0.0,0.0,0.0
+baseline_maioritaria,Escola de Psicologia,224,0.0,0.0,0.0
+baseline_maioritaria,Escola de Direito,185,0.0,0.0,0.0
+baseline_maioritaria,"Escola de Letras, Artes e Ciências Humanas",145,0.0,0.0,0.0
+baseline_maioritaria,"Escola de Arquitetura, Arte e Design",107,0.0,0.0,0.0
+baseline_maioritaria,Escola de Medicina,65,0.0,0.0,0.0
+baseline_maioritaria,Escola Superior de Enfermagem,21,0.0,0.0,0.0
+baseline_maioritaria,Instituto de Investigação I3Bs,8,0.0,0.0,0.0
+baseline_estratificada,Escola de Engenharia,1525,0.3954,0.3735,0.4173
+baseline_estratificada,Instituto de Educação,518,0.1394,0.1102,0.1673
+baseline_estratificada,"Escola de Economia, Gestão e Ciência Política",464,0.11,0.0821,0.1414
+baseline_estratificada,Escola de Ciências,306,0.0702,0.0428,0.0986
+baseline_estratificada,Instituto de Ciências Sociais,261,0.0774,0.0492,0.1087
+baseline_estratificada,Escola de Psicologia,224,0.0693,0.038,0.1007
+baseline_estratificada,Escola de Direito,185,0.0423,0.0158,0.0695
+baseline_estratificada,"Escola de Letras, Artes e Ciências Humanas",145,0.0427,0.0129,0.0756
+baseline_estratificada,"Escola de Arquitetura, Arte e Design",107,0.0,0.0,0.0
+baseline_estratificada,Escola de Medicina,65,0.0,0.0,0.0
+baseline_estratificada,Escola Superior de Enfermagem,21,0.0,0.0,0.0
+baseline_estratificada,Instituto de Investigação I3Bs,8,0.0,0.0,0.0
+complement_nb,Escola de Engenharia,1525,0.9232,0.9124,0.9318
+complement_nb,Instituto de Educação,518,0.8788,0.8576,0.8989
+complement_nb,"Escola de Economia, Gestão e Ciência Política",464,0.8565,0.8316,0.8779
+complement_nb,Escola de Ciências,306,0.6786,0.6335,0.724
+complement_nb,Instituto de Ciências Sociais,261,0.7007,0.6505,0.7444
+complement_nb,Escola de Psicologia,224,0.8406,0.8037,0.8758
+complement_nb,Escola de Direito,185,0.9375,0.9112,0.9612
+complement_nb,"Escola de Letras, Artes e Ciências Humanas",145,0.7984,0.7395,0.8509
+complement_nb,"Escola de Arquitetura, Arte e Design",107,0.8342,0.7662,0.8889
+complement_nb,Escola de Medicina,65,0.7788,0.6875,0.8595
+complement_nb,Escola Superior de Enfermagem,21,0.9268,0.8333,1.0
+complement_nb,Instituto de Investigação I3Bs,8,0.0,0.0,0.0
+regressao_logistica,Escola de Engenharia,1525,0.9313,0.9209,0.9399
+regressao_logistica,Instituto de Educação,518,0.9177,0.8997,0.9346
+regressao_logistica,"Escola de Economia, Gestão e Ciência Política",464,0.8791,0.8565,0.899
+regressao_logistica,Escola de Ciências,306,0.7672,0.7297,0.8027
+regressao_logistica,Instituto de Ciências Sociais,261,0.8038,0.7634,0.8378
+regressao_logistica,Escola de Psicologia,224,0.8805,0.8493,0.9136
+regressao_logistica,Escola de Direito,185,0.9544,0.93,0.9745
+regressao_logistica,"Escola de Letras, Artes e Ciências Humanas",145,0.8643,0.8221,0.9046
+regressao_logistica,"Escola de Arquitetura, Arte e Design",107,0.891,0.8435,0.9301
+regressao_logistica,Escola de Medicina,65,0.8,0.7193,0.869
+regressao_logistica,Escola Superior de Enfermagem,21,0.9048,0.7878,0.9778
+regressao_logistica,Instituto de Investigação I3Bs,8,0.4615,0.0,0.7692
+linear_svc,Escola de Engenharia,1525,0.939,0.9292,0.9472
+linear_svc,Instituto de Educação,518,0.9306,0.9143,0.9463
+linear_svc,"Escola de Economia, Gestão e Ciência Política",464,0.8846,0.8622,0.9049
+linear_svc,Escola de Ciências,306,0.7858,0.7509,0.8196
+linear_svc,Instituto de Ciências Sociais,261,0.8285,0.791,0.8635
+linear_svc,Escola de Psicologia,224,0.8998,0.8717,0.9268
+linear_svc,Escola de Direito,185,0.9521,0.9278,0.9734
+linear_svc,"Escola de Letras, Artes e Ciências Humanas",145,0.8664,0.824,0.9064
+linear_svc,"Escola de Arquitetura, Arte e Design",107,0.8878,0.8415,0.93
+linear_svc,Escola de Medicina,65,0.8226,0.7402,0.887
+linear_svc,Escola Superior de Enfermagem,21,0.9302,0.8372,1.0
+linear_svc,Instituto de Investigação I3Bs,8,0.4,0.0,0.7273
+regressao_logistica_embeddings,Escola de Engenharia,1525,0.8668,0.8533,0.8791
+regressao_logistica_embeddings,Instituto de Educação,518,0.8691,0.8469,0.8904
+regressao_logistica_embeddings,"Escola de Economia, Gestão e Ciência Política",464,0.7689,0.74,0.797
+regressao_logistica_embeddings,Escola de Ciências,306,0.6439,0.5997,0.6812
+regressao_logistica_embeddings,Instituto de Ciências Sociais,261,0.6924,0.6455,0.7331
+regressao_logistica_embeddings,Escola de Psicologia,224,0.7642,0.7184,0.8041
+regressao_logistica_embeddings,Escola de Direito,185,0.8854,0.8491,0.9176
+regressao_logistica_embeddings,"Escola de Letras, Artes e Ciências Humanas",145,0.7791,0.7303,0.8258
+regressao_logistica_embeddings,"Escola de Arquitetura, Arte e Design",107,0.75,0.686,0.8077
+regressao_logistica_embeddings,Escola de Medicina,65,0.6082,0.5172,0.6911
+regressao_logistica_embeddings,Escola Superior de Enfermagem,21,0.6909,0.5333,0.8214
+regressao_logistica_embeddings,Instituto de Investigação I3Bs,8,0.5,0.1538,0.7692
+linear_svc_tfidf_embeddings,Escola de Engenharia,1525,0.9385,0.9293,0.9466
+linear_svc_tfidf_embeddings,Instituto de Educação,518,0.9369,0.9218,0.9519
+linear_svc_tfidf_embeddings,"Escola de Economia, Gestão e Ciência Política",464,0.8772,0.8536,0.898
+linear_svc_tfidf_embeddings,Escola de Ciências,306,0.7858,0.7472,0.8202
+linear_svc_tfidf_embeddings,Instituto de Ciências Sociais,261,0.8103,0.7699,0.8463
+linear_svc_tfidf_embeddings,Escola de Psicologia,224,0.885,0.8518,0.9143
+linear_svc_tfidf_embeddings,Escola de Direito,185,0.9516,0.9273,0.974
+linear_svc_tfidf_embeddings,"Escola de Letras, Artes e Ciências Humanas",145,0.8809,0.8389,0.9159
+linear_svc_tfidf_embeddings,"Escola de Arquitetura, Arte e Design",107,0.867,0.8114,0.9108
+linear_svc_tfidf_embeddings,Escola de Medicina,65,0.8197,0.7434,0.8841
+linear_svc_tfidf_embeddings,Escola Superior de Enfermagem,21,0.9268,0.8148,1.0
+linear_svc_tfidf_embeddings,Instituto de Investigação I3Bs,8,0.2222,0.0,0.6

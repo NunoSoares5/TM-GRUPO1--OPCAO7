@@ -1,0 +1,10 @@
+{
+  "documentos": 19141,
+  "grupos": 19137,
+  "grupos_com_mais_de_um_documento": 4,
+  "documentos_nesses_grupos": 8,
+  "maior_grupo": 2,
+  "tamanhos": {
+    "2": 4
+  }
+}

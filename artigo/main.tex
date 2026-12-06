@@ -60,7 +60,7 @@ Antes de olhar para os dados de teste, definimos como saberíamos se a pergunta 
 menções à escola e ao curso removidas para evitar fugas do rótulo, e a sua caracterização;
 (2) uma comparação, com o teste usado uma só vez, de cinco classificadores e duas representações,
 com intervalos de confiança, ablação e um teste temporal; (3) um mapa de \kTopicos tópicos e da sua
-evolução, com e sem relatórios de estágio; (4) um extrator de entidades avaliado em 100 documentos
+evolução, com e sem relatórios de estágio; (4) um extrator de entidades avaliado em documentos
 anotados com concordância entre anotadores; (5) a análise de falhas, do custo computacional e das
 implicações éticas e legais. O código e as instruções para reproduzir a tabela principal com um
 único comando estão em \url{https://github.com/NunoSoares5/TM-GRUPO1--OPCAO7}.
@@ -162,9 +162,8 @@ revistas à mão, as consoantes que se leem no português europeu («contacto»,
 do spaCy, em minúsculas e só com palavras de pelo menos duas letras, reduz o vocabulário de
 \vocBruto para \vocTokens formas ($-$\pctVocTokens\%). Mantêm-se os compostos («bem-estar») e
 separam-se os clíticos («pretende-se»). Removem-se as \nStopwords stopwords do NLTK, também quando
-aparecem contraídas («deste», «neste»). Depois, o stemming RSLP reduz o vocabulário em
-\pctVocStem\% (\vocStem formas) e a lematização do spaCy em \pctVocLema\% (\vocLema). Escolhemos os
-lemas, que são legíveis nos tópicos, e medimos a diferença na ablação. As stopwords de domínio
+aparecem contraídas («deste», «neste»). Verificou-se também que o stemming RSLP reduz o vocabulário em
+\pctVocStem\% (\vocStem formas) e a lematização do spaCy em \pctVocLema\% (\vocLema). O impacto de cada um destes tratamentos é testado por ablação. As stopwords de domínio
 («estudo», «resultado»…) não são uma lista fixa, mas sim o parâmetro \texttt{max\_df} do vectorizer, afinado dentro da validação cruzada.
 
 \subsection{Representações}
@@ -189,7 +188,7 @@ O vocabulário usado nos tópicos é formado pelos lemas de nomes, nomes própri
 ortográfica e sem stopwords. As palavras presentes em mais de 20\% dos resumos funcionam como
 stopwords de domínio. Comparamos o LDA~\cite{blei2003lda} com um BERTopic \cite{grootendorst2022bertopic} em que os embeddings são reduzidos com UMAP (5 dimensões) e
 agrupados com KMeans, sendo cada grupo descrito por c-TF-IDF. A proporção de cada tópico por ano é
-normalizada pelo número de documentos desse ano, e a tendência é testada com Mann-Kendall, com
+normalizada pelo número de documentos desse ano. A tendência é testada com Mann-Kendall, com
 correção de Benjamini-Hochberg (FDR) para os 15 testes, com e sem os relatórios de estágio.
 
 \subsection{Extração de informação}
@@ -212,15 +211,15 @@ de lado pelo custo e pelo período curto. A comparação com um modelo de lingua
 Antes de treinar qualquer modelo, dividimos os dados em desenvolvimento (\nDev documentos) e teste
 (\nTeste). A divisão foi estratificada por escola, de modo que todas ficassem com 20\% no teste, e mantendo os
 grupos de quase-duplicados sempre do mesmo lado. O teste foi usado uma única vez, a \dataTeste
-(commit \texttt{\commitTeste}). Todas as escolhas anteriores, do pré-processamento aos modelos, aos
+. Todas as escolhas anteriores, do pré-processamento aos modelos, aos
 hiperparâmetros, ao número de tópicos e às regras da extração, foram feitas só com o desenvolvimento. Pela mesma razão, os tópicos foram ajustados e interpretados só no
 desenvolvimento, e a extração de informação foi avaliada em 100 documentos reservados desse
 conjunto, anotados antes de o extrator ter corrido sobre eles.
 
-Dentro do desenvolvimento usámos validação cruzada com cinco folds, também estratificados por escola e por grupos. Os hiperparâmetros (\texttt{max\_df}, o $\alpha$ do Naive Bayes e o $C$ dos modelos lineares) foram escolhidos por grelha nesses mesmos folds, pelo que os valores da validação cruzada devem ser lidos como otimistas. Os valores escolhidos foram \hpSVC no LinearSVC (com \texttt{max\_df}~=~1 não se removem stopwords de domínio), \hpRL na Regressão Logística, \hpNB no Complement NB, \hpRLEmb na Regressão Logística sobre embeddings e \hpSVCEmb no LinearSVC sobre as duas representações. Os modelos finais foram depois treinados com estes valores nos \nTreino documentos do desenvolvimento e avaliados no teste.
+Dentro do desenvolvimento usámos validação cruzada com cinco folds, também estratificados por escola e por grupos. Os hiperparâmetros (\texttt{max\_df}, o $\alpha$ do Naive Bayes e o $C$ dos modelos lineares) foram escolhidos por grelha nesses mesmos folds. Os valores escolhidos foram \hpSVC no LinearSVC (com \texttt{max\_df}~=~1 não se removem stopwords de domínio), \hpRL na Regressão Logística, \hpNB no Complement NB, \hpRLEmb na Regressão Logística sobre embeddings e \hpSVCEmb no LinearSVC sobre as duas representações. Os modelos finais foram depois treinados com estes valores nos \nTreino documentos do desenvolvimento e avaliados no teste.
 
-Dado o desequilíbrio entre escolas, a métrica principal é o F1-macro, que dá o mesmo peso a todas;
-reportamos também o F1 por escola, a matriz de confusão e a accuracy. No teste, cada valor vem
+Dado o desequilíbrio entre escolas, a métrica principal é o F1-macro, que dá o mesmo peso a todas.
+Reportamos também o F1 por escola, a matriz de confusão e a accuracy. No teste, cada valor vem
 acompanhado de um intervalo de confiança a 95\% por bootstrap (\nBootstrap reamostragens, com semente fixa), e as comparações entre modelos usam bootstrap emparelhado. Na extração de informação
 medimos a precisão, a revocação e o F1 por tipo de entidade, com dois critérios: correspondência
 exata, em que as fronteiras e o tipo têm de coincidir, e parcial, em que basta haver sobreposição com o mesmo tipo. As sementes, as grelhas e os hiperparâmetros estão todos num único ficheiro de
@@ -231,13 +230,13 @@ configuração.
 
 \subsection{Classificação face à baseline}
 Na validação cruzada, o LinearSVC (\fCVSVC) e a Regressão Logística (\fCVRL) sobre TF-IDF ficam
-empatados dentro do desvio-padrão, à frente do Complement NB (\fCVNB), do LinearSVC com as duas
-representações (\fCVSVCEmb) e da Regressão Logística sobre embeddings (\fCVRLEmb); as baselines
+empatados dentro do desvio-padrão. Ambos ficam à frente do Complement NB (\fCVNB), do LinearSVC com as duas
+representações (\fCVSVCEmb) e da Regressão Logística sobre embeddings (\fCVRLEmb). As baselines
 ficam em \fCVMaj e \fCVEstr. Escolhemos o LinearSVC como modelo principal, por treinar muito mais
 depressa e com menos memória do que a Regressão Logística (Tabela~\ref{tab:custo}).
 
 No teste (Tabela~\ref{tab:principal}), o LinearSVC tem F1-macro \fTesteSVC \icTesteSVC e accuracy
-\accTesteSVC, contra \fTesteMaj \icTesteMaj da baseline maioritária: os intervalos estão longe de
+\accTesteSVC, contra \fTesteMaj \icTesteMaj da baseline maioritária. Os intervalos estão longe de
 se sobrepor. Em todos os modelos, o valor do teste fica dentro de cerca de um desvio-padrão da
 validação cruzada, e a ordem mantém-se. Na comparação emparelhada, o LinearSVC empata com a
 Regressão Logística (\difSVCRL) e com o LinearSVC sobre TF-IDF e embeddings (\difSVCSVCEmb), e
@@ -254,10 +253,10 @@ F1-macro por bootstrap. «Só teses» e «Só relatórios» são o F1-macro ness
 \end{table}
 
 O F1 por escola (Fig.~\ref{fig:classificacao}) vai de \fEscolaMin na \escolaMin a \fEscolaMax na
-\escolaMax. O I3Bs tem \fIIIBs, com só \nIIIBsTeste documentos no teste: o intervalo mostra que não
+\escolaMax. O I3Bs tem \fIIIBs, mas só tem \nIIIBsTeste documentos no teste e o intervalo mostra que não
 se pode concluir nada sobre ele. Sem as duas classes mais pequenas, o F1-macro é \fTesteSVCsemPequenas. A confusão mais frequente é entre Ciências e Engenharia. \nMesmoAutor
 documentos do teste têm um autor com outro documento no desenvolvimento (por exemplo, mestrado e
-doutoramento); sem eles, o F1-macro é \fSemMesmoAutor, pelo que não inflacionam o resultado. Como
+doutoramento). Sem eles, o F1-macro é \fSemMesmoAutor, pelo que não inflacionam o resultado. Como
 a comparação usa o nome normalizado, as variantes do mesmo nome (com ou sem o nome do meio) escapam, e este número é um limite inferior.
 
 \begin{figure}[t]
@@ -272,13 +271,13 @@ IC95\% (direita).}
 \subsection{Ablação e teste temporal}
 A ablação (Tabela~\ref{tab:ablacao}) muda uma decisão de cada vez, com os mesmos folds e
 hiperparâmetros. A normalização ortográfica (\ablAO), o stemming em vez dos lemas (\ablStem), os
-bigramas e as palavras-chave quase não mudam o resultado. Acrescentar o título ajuda pouco mas de
+bigramas e as palavras-chave quase não mudam o resultado. Acrescentar o título ajuda pouco, mas de
 forma consistente (\ablTitulo, acima em \ablTituloFolds dos 5 folds). Sem redução de palavras
 (\ablTokens) ou sem stopwords (\ablStopwords) o resultado desce, mas com grande variação entre
-folds. \textbf{Não remover as menções à escola e ao curso não muda o resultado} (\ablMencoes): a
+folds. \textbf{Não remover as menções à escola e ao curso não muda o resultado} (\ablMencoes). A
 fuga existia, mas os nomes dos cursos repetem palavras que já estão no conteúdo, por isso o valor
 obtido não está inflacionado por ela. Treinar só com teses, sem os relatórios de estágio, piora
-o resultado nas teses (\ablTeses, abaixo nos 5 folds): os relatórios ajudam o treino.
+o resultado nas teses (\ablTeses, abaixo nos 5 folds), pelo que os relatórios ajudam o treino.
 
 \begin{table}[t]
 \centering
@@ -289,13 +288,13 @@ completo).}
 \end{table}
 
 O teste temporal mostra, por outro lado, que o modelo envelhece. Quando é treinado com os
-documentos de 2012--2020 e validado nos de 2021--2025, o F1-macro fica em \fTemporal, abaixo dos
+documentos de 2012--2020 e validado nos de 2021--2025, o F1-macro fica em \fTemporal. Este valor está abaixo dos
 \fAleatoria obtidos em cinco divisões aleatórias com os mesmos tamanhos (a pior delas deu
 \fAleatoriaMin). A Escola de Medicina é a que mais perde (\perdaMedicina). Não muda só o vocabulário, mas também a composição do repositório: o peso da Escola de Economia, Gestão e Ciência Política passa de \pctEcoTreino\% para \pctEcoVal\%.
 
 \subsection{Tópicos}
 Para $k$ entre \kMin e \kMax (Fig.~\ref{fig:selecao_k}), o BERTopic tem coerência C\_V acima do
-LDA em todos os $k$ (\cvBTmin--\cvBTmax contra \cvLDAmin--\cvLDAmax), e nos dois modelos o máximo é
+LDA em todos os $k$ (\cvBTmin--\cvBTmax contra \cvLDAmin--\cvLDAmax). Nos dois modelos, o máximo é
 em $k$~=~\kMaxCV. A silhueta é baixa em todos os $k$ (\silMin--\silMax). A leitura das palavras
 confirmou a escolha: com $k = 15$, o LDA tem dois tópicos que não são temas (o tipo de documento e
 vocabulário estatístico), e o BERTopic com $k = 20$ tem um tópico sem tema claro. Escolhemos o
@@ -324,12 +323,12 @@ o estudo da marcha na doença de Parkinson com realidade mista e o apoio à deci
 intensivos. O tema da saúde atravessa, portanto, as escolas, e um mapa feito só pela escola de
 origem esconderia esta investigação. No T9 (melhoria de processos e produção), os documentos
 centrais são projetos feitos em empresas, como a implementação de um sistema MES, a aplicação de
-técnicas Lean num armazém ou a melhoria de processos numa empresa têxtil, o que retrata uma parte
+técnicas Lean num armazém ou a melhoria de processos numa empresa têxtil. Isto retrata uma parte
 importante dos mestrados como trabalho aplicado no tecido empresarial. O T6 (arquitetura,
 território e património) está ancorado na região, com estudos sobre a construção vernacular do
 Entre-Douro-e-Minho ou um bairro social concreto. Já no T4 (ensino da música e prática pedagógica
 em estágio), um dos três documentos mais representativos é sobre competências de leitura no
-ensino secundário, não sobre música: confirma que este tópico junta o tema com o tipo de documento
+ensino secundário, não sobre música, o que confirma que este tópico junta o tema com o tipo de documento
 (relatórios de estágio em ensino) e que o seu peso deve ser lido com cuidado.
 
 \begin{table}[t]
@@ -402,7 +401,7 @@ recursos humanos singulares».
 (\nFalhasIIIBs, o I3Bs, sem perfil temático próprio). No caso~5, de Engenharia, a linguagem é de
 impacto social e quase sem termos técnicos («irá representar uma mudança significativa no modo
 como pensamos sobre a disseminação de informação em espaços públicos»), e o modelo previu
-Ciências Sociais; no caso~33, do I3Bs, o tema é de biomateriais, típico de Engenharia («a
+Ciências Sociais. No caso~33, do I3Bs, o tema é de biomateriais, típico de Engenharia («a
 engenharia de tecidos tem-se focado em novos procedimentos terapêuticos e materiais»).
 \end{itemize}
 A maioria dos erros não é um erro de leitura do modelo, mas um limite do rótulo: uma única escola
@@ -418,7 +417,7 @@ por documento não descreve bem os trabalhos de fronteira.
 
 \subsection{Resposta à pergunta da Reitoria}
 Começamos pelos critérios que definimos à partida. A classificação cumpre-os (F1-macro
-\fTesteSVC, acima de 0,75, com o intervalo separado do da baseline). Nos tópicos, o número foi justificado por coerência, silhueta e inspeção, mas os rótulos não foram todos concordantes (\pctRotEstrita\% de concordância estrita), e o critério de três tendências significativas só se cumpre sem correção (\nTendP tópicos); com a correção FDR, que é a análise que tínhamos planeado, há \nTendFDR. O critério não indicava a correção, e reportamos as duas contagens. A extração de informação não cumpre a meta de F1 0,70 (F1 exato \ieExTot).
+\fTesteSVC, acima de 0,75, com o intervalo separado do da baseline). Nos tópicos, o número foi justificado por coerência, silhueta e inspeção, mas os rótulos não foram todos concordantes (\pctRotEstrita\% de concordância estrita), e o critério de três tendências significativas só se cumpre sem correção (\nTendP tópicos). Com a correção FDR, que é a análise que tínhamos planeado, há \nTendFDR. O critério não indicava a correção, e reportamos as duas contagens. A extração de informação não cumpre a meta de F1 0,70 (F1 exato \ieExTot).
 
 Dos resultados tiramos três conclusões que a Reitoria pode pôr em prática:
 
@@ -441,7 +440,7 @@ A extração de entidades ainda não serve para um mapa automático de colabora�
 F1 \ieExORG); pode servir para pré-preencher fichas que alguém revê.
 
 \subsection{Custo computacional}
-Tudo correu em CPU (\cpusCusto~núcleos lógicos, \ramCusto~GB), sem serviços externos e com custo em
+Tudo correu em CPU com \cpusCusto~núcleos lógicos, sem serviços externos e com custo em
 euros nulo (Tabela~\ref{tab:custo}). O LinearSVC treina em \treinoSVC~s; a Regressão Logística
 precisa de \treinoRL~s e de mais \memRL~MB de memória para o mesmo F1. A preparação de 1\,000
 resumos novos leva cerca de \spacySegPorMil~s no spaCy e \embSegPorMil~s nos embeddings, e a
@@ -452,7 +451,7 @@ preparação do texto, não no classificador.
 \begin{table}[t]
 \centering
 \caption{Custo computacional (CPU; tempos no desenvolvimento). A extração de informação não é
-treinada (só tem tempo de inferência); nos tópicos, o tempo de treino é o do ajuste do modelo, que
+treinada (só tem tempo de inferência). Nos tópicos, o tempo de treino é o do ajuste do modelo, que
 não tem passo de inferência separado.}
 \label{tab:custo}
 \resizebox{\textwidth}{!}{\input{\res/tabelas/custo.tex}}
@@ -466,7 +465,7 @@ prevista no art.~3.º da Diretiva (UE) 2019/790~\cite{diretiva2019790}, transpos
 Decreto-Lei n.º 47/2023~\cite{dl472023} para o art.~75.º, n.º~2, alínea~v) do Código do Direito
 de Autor, que inclui expressamente as universidades entre os organismos de investigação. O
 art.~76.º, n.º~4, exige que as cópias sejam guardadas com segurança adequada e permite
-conservá-las para verificar os resultados; por isso os dados ficam num repositório privado e o
+conservá-las para verificar os resultados, por isso os dados ficam num repositório privado e o
 que se publica são os scripts e a lista de identificadores.
 
 \textbf{Dados pessoais (RGPD).} Os resumos são obras com autor identificável, por isso o corpus está pseudonimizado, não anonimizado. Os nomes dos autores e orientadores e a nota final são
