@@ -1,0 +1,13 @@
+\begin{tabular}{llcccc}
+\toprule
+Modelo & Representação & F1-macro [IC95\%] & Accuracy & Só teses & Só relatórios \\
+\midrule
+Baseline (classe maioritária) & — & 0{,}048 [0{,}046; 0{,}049] & 0{,}398 & 0{,}052 & 0{,}000 \\
+Baseline (estratificada) & — & 0{,}079 [0{,}072; 0{,}086] & 0{,}207 & 0{,}077 & 0{,}083 \\
+Complement Naive Bayes & TF-IDF & 0{,}763 [0{,}747; 0{,}778] & 0{,}866 & 0{,}740 & 0{,}805 \\
+Regressão Logística & TF-IDF & 0{,}838 [0{,}797; 0{,}867] & 0{,}893 & 0{,}816 & 0{,}906 \\
+LinearSVC & TF-IDF & 0{,}844 [0{,}803; 0{,}874] & 0{,}904 & 0{,}826 & 0{,}907 \\
+Regressão Logística & embeddings & 0{,}735 [0{,}699; 0{,}764] & 0{,}802 & 0{,}705 & 0{,}810 \\
+LinearSVC & TF-IDF + embeddings & 0{,}825 [0{,}795; 0{,}858] & 0{,}902 & 0{,}807 & 0{,}907 \\
+\bottomrule
+\end{tabular}

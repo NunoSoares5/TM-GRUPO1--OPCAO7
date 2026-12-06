@@ -1,0 +1,15 @@
+{
+  "modelo": "linear_svc",
+  "hiperparametros": {
+    "clf__C": 1.0,
+    "tfidf__max_df": 1.0
+  },
+  "commit": "e98f480 (com alterações por fazer commit)",
+  "seed": 42,
+  "cv": {
+    "n_folds": 5,
+    "n_jobs": 4
+  },
+  "duracao_min": 2.5,
+  "nota": "hiperparâmetros fixos, escolhidos na CV do modelo completo; delta emparelhado fold a fold"
+}

@@ -1,0 +1,19 @@
+# Fins de linha: no repositório, os ficheiros de texto ficam com LF. Cada PC converte à saída
+# conforme o sistema (CRLF no Windows), seja qual for o core.autocrlf de cada um. Assim, os
+# ficheiros não aparecem como modificados só por causa dos fins de linha.
+* text=auto
+
+# Binários: nunca converter.
+*.pdf binary
+*.png binary
+*.zip binary
+*.npy binary
+*.parquet binary
+*.joblib binary
+
+# Os dados guardam-se byte a byte, sem conversão dos fins de linha (core.autocrlf).
+# As caches têm assinaturas dos textos, e quem clona tem de receber ficheiros iguais aos deste PC.
+# (Estas regras vêm depois de "* text=auto" para prevalecerem.)
+data/raw/** -text
+data/processed/** -text
+data/interim/** -text

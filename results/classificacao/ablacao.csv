@@ -1,0 +1,11 @@
+variante,f1_macro_mean,f1_macro_std,f1_macro_so_teses_mean,documentos_treino_por_fold,delta_vs_completo_mean,delta_vs_completo_std,folds_acima_do_completo
+completo (lemas + AO90 + stopwords; só resumo; uni+bigramas),0.8458,0.0167,0.827,12249,0.0,0.0,0
+sem normalização AO90,0.8467,0.0157,0.828,12249,0.001,0.002,4
+stemming RSLP em vez de lemas,0.8437,0.0174,0.8238,12249,-0.0021,0.0043,2
+sem stemming nem lemas (tokens),0.8307,0.0202,0.8094,12249,-0.0151,0.0214,1
+sem stopwords NLTK,0.8337,0.0156,0.8111,12249,-0.0121,0.0206,2
+só unigramas,0.8473,0.0132,0.8257,12249,0.0016,0.0169,2
+resumo + título,0.8498,0.015,0.8306,12249,0.0041,0.0034,5
+resumo + palavras-chave,0.8481,0.0147,0.8289,12249,0.0023,0.0075,3
+SEM remoção das menções à escola/curso (mede a fuga),0.8464,0.0185,0.8268,12249,0.0007,0.0073,4
+treino e validação só com teses (sem relatórios),0.8173,0.0187,0.8173,10752,-0.0097,0.0078,0

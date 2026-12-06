@@ -1,0 +1,40 @@
+{
+  "data": "2026-12-01T17:06:44",
+  "commit": "86df67f655ca9b3628ad2a456bd71795829da5a0",
+  "modo": "reproducao",
+  "seed": 42,
+  "n_bootstrap": 1000,
+  "documentos_treino": 15312,
+  "documentos_teste": 3829,
+  "modelo_principal": "linear_svc",
+  "texto": {
+    "campo": "resumo_pt",
+    "forma": "lema",
+    "ao90": true,
+    "stopwords": true
+  },
+  "embeddings": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "preparacao_do_teste_s_por_1000_docs": {
+    "termos_s": 11.6,
+    "embeddings_s": 89.8
+  },
+  "mesmo_autor": {
+    "documentos_sem_autor": 0,
+    "autores": 18742,
+    "autores_com_mais_de_um_documento": 395,
+    "autores_no_treino_e_no_teste": 120,
+    "documentos_do_teste_com_autor_no_treino": 120
+  },
+  "f1_macro_principal_sem_autores_no_treino": {
+    "f1_macro": 0.8534,
+    "f1_macro_ic95_inf": 0.8043,
+    "f1_macro_ic95_sup": 0.8876
+  },
+  "analise_de_falhas": {
+    "erros_do_principal": 367,
+    "sorteados": 0,
+    "folha": "None"
+  },
+  "duracao_min": 13.5,
+  "nota": "reprodução da avaliação final com os mesmos modelos; o oficial está em results/teste/"
+}

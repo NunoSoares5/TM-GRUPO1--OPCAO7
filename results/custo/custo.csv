@@ -1,0 +1,11 @@
+tarefa,carregar_dados_s,pico_memoria_mb,treino_s,inferencia_s_por_1000_docs,tamanho_em_disco_mb,memoria_acima_da_base_mb
+base,4.3,1027,,,,0
+baseline_maioritaria,4.1,974,0.0,0.0,0.0,-53
+baseline_estratificada,4.5,1020,0.01,0.001,0.0,-7
+complement_nb,4.8,1292,6.29,0.308,69.5,265
+regressao_logistica,4.2,2231,52.98,0.257,37.8,1204
+linear_svc,4.2,1256,7.58,0.254,37.8,229
+regressao_logistica_embeddings,4.3,1067,3.99,0.002,0.04,40
+linear_svc_tfidf_embeddings,4.2,1442,19.04,0.263,37.84,415
+ie,4.3,2249,,54.6,,1222
+topicos,4.7,1294,47.5,,,267

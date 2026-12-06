@@ -1,0 +1,15 @@
+{
+  "modelo": "linear_svc",
+  "commit": "e98f480 (com alterações por fazer commit)",
+  "seed": 42,
+  "ultimo_ano_treino": 2020,
+  "repeticoes_aleatorias": 5,
+  "f1_temporal": 0.7907,
+  "f1_aleatoria_media": 0.8139,
+  "f1_aleatoria_dp": 0.0084,
+  "f1_aleatoria_min_max": [
+    0.803,
+    0.8226
+  ],
+  "duracao_min": 0.4
+}

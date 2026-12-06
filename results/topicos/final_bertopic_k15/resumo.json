@@ -1,0 +1,10 @@
+{
+  "modelo": "bertopic",
+  "k": 15,
+  "documentos": 15312,
+  "coerencia_cv_media": 0.7404160883362825,
+  "nmi_escola": 0.4190389782527383,
+  "ari_escola": 0.20844654105272636,
+  "tendencias_significativas": 1,
+  "tendencias_significativas_sem_relatorios": 0
+}

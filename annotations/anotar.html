@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Anotação da IE (F8)</title>
+<!--
+  Página de anotação da IE (F8). Corre só no browser, sem internet e sem enviar nada para fora.
+  - Lê um JSONL de data/interim/anotacao/ (doc_id, text, label).
+  - Exporta no formato do doccano (label: [[início, fim, tipo], …]), que o
+    `python -m src.extract --guardar EXPORT.jsonl NOME` lê.
+  - Vista "Comparar": mostra as anotações de várias pessoas, uma cor por pessoa.
+  - Testes: abrir com #teste no fim do endereço (ou #teste-comparar).
+  A IA escreveu a ferramenta; as anotações são feitas só pelos membros.
+-->
+<style>
+  :root {
+    --org: #cfe2ff; --loc: #c9efd1; --metodo: #ffe0b3; --amostra: #ecd8f8;
+    --borda: #d0d0d0; --texto: #1a1a1a; --suave: #666; --erro: #b00020; --bom: #237a2b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; color: var(--texto); background: #f6f6f6; }
+  header {
+    display: flex; gap: 20px; align-items: center; flex-wrap: wrap; padding: 8px 16px;
+    background: #fff; border-bottom: 1px solid var(--borda); border-top: 6px solid var(--cor-membro, #999);
+    position: sticky; top: 0; z-index: 2;
+  }
+  header h1 { font-size: 16px; margin: 0; }
+  .paleta { display: inline-flex; gap: 6px; vertical-align: middle; }
+  .paleta button { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; outline: 1px solid var(--borda); padding: 0; cursor: pointer; }
+  .paleta button.escolhida { outline: 3px solid #000; }
+  nav button { background: none; border: none; border-bottom: 3px solid transparent; padding: 6px 8px; font-size: 14px; cursor: pointer; }
+  nav button.ativa { border-bottom-color: #000; font-weight: 600; }
+  .barra { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 16px; font-size: 14px; }
+  .corpo { display: grid; grid-template-columns: 200px minmax(0, 1fr) 290px; gap: 16px; padding: 0 16px 16px; }
+  .painel { background: #fff; border: 1px solid var(--borda); border-radius: 8px; }
+  #lista { max-height: calc(100vh - 150px); overflow: auto; font-size: 13px; }
+  #lista div { padding: 4px 8px; border-bottom: 1px solid #eee; cursor: pointer; white-space: nowrap; }
+  #lista div.atual { background: #e8ecff; font-weight: 600; }
+  #lista .feito { color: var(--bom); }
+  main.painel { padding: 16px; min-width: 0; }
+  #cabecalho { font-size: 14px; color: var(--suave); margin-bottom: 8px; }
+  #cabecalho b { color: var(--texto); }
+  .etiquetas { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .etiquetas button, .acoes button, .barra button { font-size: 14px; padding: 5px 12px; border: 1px solid var(--borda); border-radius: 6px; background: #fff; cursor: pointer; }
+  .etiquetas button kbd { margin-right: 6px; }
+  .b-ORG { border-left: 8px solid var(--org) !important; } .b-LOC { border-left: 8px solid var(--loc) !important; }
+  .b-METODO { border-left: 8px solid var(--metodo) !important; } .b-AMOSTRA { border-left: 8px solid var(--amostra) !important; }
+  .texto { white-space: pre-wrap; line-height: 2.1; font-size: 16px; }
+  mark.ent { color: inherit; padding: 2px 1px; border-radius: 3px; cursor: pointer; }
+  mark.ent::after { content: attr(data-tipo); font-size: 9px; font-weight: 700; vertical-align: super; margin-left: 2px; color: #444; user-select: none; }
+  mark.t-ORG { background: var(--org); } mark.t-LOC { background: var(--loc); }
+  mark.t-METODO { background: var(--metodo); } mark.t-AMOSTRA { background: var(--amostra); }
+  mark.sel { outline: 2px solid #000; }
+  #entidades { margin-top: 14px; font-size: 14px; }
+  #entidades table { border-collapse: collapse; width: 100%; }
+  #entidades td { border-bottom: 1px solid #eee; padding: 3px 6px; }
+  textarea { width: 100%; min-height: 50px; margin-top: 12px; font: inherit; font-size: 14px; }
+  .acoes { display: flex; gap: 8px; margin-top: 10px; }
+  .acoes .principal { background: #222; color: #fff; border-color: #222; }
+  #mensagem { min-height: 1.5em; margin-top: 8px; font-size: 14px; color: var(--erro); }
+  #mensagem.ok { color: var(--bom); }
+  aside#ajuda { font-size: 13px; padding: 12px 14px; max-height: calc(100vh - 150px); overflow: auto; line-height: 1.45; }
+  aside#ajuda h3 { font-size: 13px; margin: 12px 0 4px; }
+  aside#ajuda ul { margin: 0; padding-left: 18px; }
+  kbd { border: 1px solid #bbb; border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; font-size: 12px; background: #fafafa; }
+  .suave { color: var(--suave); }
+  .aviso { background: #fff7e0; border: 1px solid #f0d58a; border-radius: 8px; padding: 8px 12px; margin: 0 16px 12px; font-size: 14px; }
+  /* Vista Comparar */
+  .legenda span { display: inline-block; margin-right: 14px; }
+  .bola { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: middle; margin-right: 4px; }
+  .doc-comp { padding: 14px 16px; margin: 0 16px 16px; }
+  .doc-comp h3 { font-size: 14px; margin: 0 0 6px; }
+  .texto-comp { white-space: pre-wrap; line-height: 2.9; font-size: 15px; }
+  .seg { -webkit-box-decoration-break: clone; box-decoration-break: clone; background-repeat: no-repeat; }
+  .seg.diverge { background-color: #fde0e0; }
+  table.comp { border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  table.comp th, table.comp td { border: 1px solid #ddd; padding: 3px 8px; text-align: left; }
+  table.comp tr.diferente td { background: #fff3f3; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Anotação da IE (F8)</h1>
+  <label>Anotador: <input id="nome" size="14" placeholder="o teu nome"></label>
+  <span>Cor: <span class="paleta" id="paleta"></span></span>
+  <button id="trocar" hidden>Trocar de anotador</button>
+  <nav><button id="tabAnotar" class="ativa">Anotar</button><button id="tabComparar">Comparar</button></nav>
+</header>
+
+<section id="vistaAnotar">
+  <div class="barra">
+    <label>Ficheiro: <input type="file" id="ficheiro" accept=".jsonl,.json"></label>
+    <span id="estadoFicheiro" class="suave">Escreve o teu nome e abre um ficheiro de data/interim/anotacao/.</span>
+    <button id="exportar" disabled>Exportar</button>
+    <span id="guardado" class="suave"></span>
+  </div>
+  <div class="corpo">
+    <div id="lista" class="painel"></div>
+    <main class="painel">
+      <div id="cabecalho"></div>
+      <div class="etiquetas" id="etiquetas"></div>
+      <div id="texto" class="texto"></div>
+      <div id="entidades"></div>
+      <textarea id="comentario" placeholder="Dúvidas sobre este resumo (ficam na exportação, para discutir em grupo)"></textarea>
+      <div class="acoes">
+        <button id="anterior">← Anterior</button>
+        <button id="concluir" class="principal">Concluído e seguinte (Enter)</button>
+        <button id="seguinte">Seguinte →</button>
+      </div>
+      <div id="mensagem"></div>
+    </main>
+    <aside id="ajuda" class="painel">
+      <h3>Como anotar</h3>
+      <ul>
+        <li>Seleciona o texto com o rato: a seleção alarga-se à palavra inteira e perde os espaços e a pontuação das pontas.</li>
+        <li><kbd>1</kbd> ORG · <kbd>2</kbd> LOC · <kbd>3</kbd> METODO · <kbd>4</kbd> AMOSTRA.</li>
+        <li>Clica numa entidade para a escolher: <kbd>Delete</kbd> apaga e <kbd>1</kbd>–<kbd>4</kbd> mudam o tipo.</li>
+        <li><kbd>Enter</kbd> conclui o resumo e passa ao seguinte, mesmo que não tenha entidades. <kbd>←</kbd> <kbd>→</kbd> navegam.</li>
+        <li>Em caso de dúvida, anota e escreve na caixa de dúvidas.</li>
+        <li>O trabalho fica guardado neste browser, mas <b>exporta no fim de cada sessão</b>: se os dados do browser forem apagados, perde-se.</li>
+        <li>As exportações têm os resumos: não as ponham no git. Usem <code>python -m src.extract --guardar</code>.</li>
+      </ul>
+      <h3>Regras (resumo do guia)</h3>
+      <ul>
+        <li><b>ORG</b>: organização com nome, incluindo a Universidade do Minho. "Município de X" é ORG quando é a instituição; quando é o território, é LOC (só "X"). Não: organizações sem nome, áreas ("Direito"), leis e normas, programas e projetos (Erasmus, Horizonte 2020).</li>
+        <li><b>LOC</b>: local com nome. Não: adjetivos ("português"), locais genéricos, locais dentro do nome de uma organização.</li>
+        <li><b>METODO</b>: todos os métodos mencionados, com os modificadores ("entrevistas semiestruturadas"); "análise de casos concretos" e "estudos de caso", sem o número. "Questionário": sim como forma de recolha e no seu desenvolvimento e validação; não como objeto concreto ("Questionário TUE"). Não: palavras genéricas sozinhas, software (SPSS), escalas e instrumentos com nome próprio (UWES).</li>
+        <li><b>AMOSTRA</b>: número e o que é contado ("230 participantes", "N = 230", "12 empresas"). Em "20 alunos de duas turmas", só "20 alunos"; os grupos só quando são a única contagem. Não: percentagens, anos e idades, números que não são a amostra.</li>
+        <li>Cada menção conta. Sem sobreposições. Sigla e nome por extenso são duas entidades. Nomes coordenados que partilham uma parte ficam num só span ("Universidades do Minho e do Algarve").</li>
+        <li><b>Nunca se anotam pessoas.</b></li>
+      </ul>
+      <p class="suave">O guia completo está em <code>annotations/guia_anotacao.md</code>.</p>
+    </aside>
+  </div>
+</section>
+
+<section id="vistaComparar" hidden>
+  <div class="aviso">Só se compara depois de <b>todas</b> as pessoas terem acabado os documentos em comum. Quem vê as anotações do outro deixa de ser independente, e a concordância deixa de valer.</div>
+  <div class="barra">
+    <label>Exportações a comparar: <input type="file" id="ficheirosComparar" accept=".jsonl,.json" multiple></label>
+    <span class="suave">Escolhe duas ou mais (Ctrl + clique). Mostram-se os documentos anotados por pelo menos duas pessoas.</span>
+  </div>
+  <div class="barra legenda" id="legenda"></div>
+  <div class="barra" id="resumoComparar"></div>
+  <div id="docsComparar"></div>
+</section>
+
+<pre id="resultadoTestes" hidden></pre>
+<pre id="exportTeste" hidden></pre>
+
+<script>
+"use strict";
+const TIPOS = ["ORG", "LOC", "METODO", "AMOSTRA"];
+const CORES = ["#d62728", "#1f77b4", "#2ca02c", "#9467bd", "#e67e00", "#8c564b"];   // uma por membro
+const $ = id => document.getElementById(id);
+
+// ------------------------------------------------------------------------------- posições
+// O Python conta caracteres (code points) e o JavaScript conta unidades UTF-16. Diferem quando o
+// texto tem caracteres fora do plano básico (há um nos 40 de desenvolvimento). Por dentro usa-se
+// UTF-16; ao exportar e ao importar converte-se, para as posições baterem com o corpus.
+function paraCodePoints(texto, i16) {
+  return Array.from(texto.slice(0, i16)).length;
+}
+function paraUtf16(texto, icp) {
+  let i16 = 0, n = 0;
+  for (const c of texto) {
+    if (n === icp) return i16;
+    i16 += c.length;
+    n++;
+  }
+  if (n === icp) return i16;
+  throw new Error(`posição ${icp} fora do texto`);
+}
+
+// Alarga a seleção às palavras inteiras e tira espaços e pontuação das pontas.
+const LETRA = /[\p{L}\p{N}\p{M}_'’-]/u;
+const PONTA = /[\s.,;:!?()\[\]{}"«»“”]/u;
+function ajustar(texto, ini, fim) {
+  const letra = i => i >= 0 && i < texto.length && LETRA.test(texto[i]);
+  const ponta = i => i >= 0 && i < texto.length && PONTA.test(texto[i]);
+  while (letra(ini - 1) && letra(ini)) ini--;
+  while (letra(fim - 1) && letra(fim)) fim++;
+  while (ini < fim && ponta(ini)) ini++;
+  while (fim > ini && ponta(fim - 1)) fim--;
+  return [ini, fim];
+}
+const sobrepoe = (a, b) => a[0] < b[1] && b[0] < a[1];
+
+// ------------------------------------------------------------------------------- ficheiros
+// Lê um JSONL (o do --exportar ou uma exportação desta página). Devolve as posições em UTF-16.
+function lerJsonl(conteudo, nomeFicheiro) {
+  const linhas = conteudo.split(/\r?\n/).filter(l => l.trim());
+  const vistos = new Set();
+  return linhas.map((l, k) => {
+    let d;
+    try { d = JSON.parse(l); } catch { throw new Error(`${nomeFicheiro}, linha ${k + 1}: não é JSON`); }
+    if (typeof d.doc_id !== "string" || typeof d.text !== "string")
+      throw new Error(`${nomeFicheiro}, linha ${k + 1}: falta o doc_id ou o text`);
+    if (vistos.has(d.doc_id)) throw new Error(`${nomeFicheiro}: o documento ${d.doc_id} aparece duas vezes`);
+    vistos.add(d.doc_id);
+    const label = (d.label || []).map(([i, f, t]) => {
+      if (!TIPOS.includes(t)) throw new Error(`${nomeFicheiro}, ${d.doc_id}: tipo desconhecido "${t}"`);
+      return [paraUtf16(d.text, i), paraUtf16(d.text, f), t];
+    });
+    return { doc_id: d.doc_id, text: d.text, label, concluido: !!d.concluido,
+             comentario: d.comentario || "", anotador: d.anotador || "", cor: d.cor || "" };
+  });
+}
+// "ie_avaliacao__Ana.jsonl" -> "ie_avaliacao"
+const nomeBase = nome => nome.replace(/^.*[\\/]/, "").replace(/\.jsonl?$/i, "").replace(/__.*$/, "");
+const limparNome = nome => nome.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9_-]+/g, "_");
+const lerFicheiro = f => new Promise((ok, falha) => {
+  const r = new FileReader();
+  r.onload = () => ok(r.result);
+  r.onerror = () => falha(r.error);
+  r.readAsText(f, "utf-8");
+});
+
+// ------------------------------------------------------------------------------- estado
+const estado = { nome: "", cor: CORES[0], ficheiro: null, docs: [], anot: {}, atual: 0, selecionada: null, teste: false };
+const chave = () => `anotar:v1:${estado.ficheiro}:${estado.nome}`;
+const docAtual = () => estado.docs[estado.atual];
+const anotAtual = () => estado.anot[docAtual().doc_id];
+
+function guardarLocal() {
+  if (estado.teste || !estado.ficheiro) return;
+  localStorage.setItem(chave(), JSON.stringify({ anot: estado.anot, cor: estado.cor, atualizado: new Date().toISOString() }));
+  $("guardado").textContent = "guardado neste browser às " + new Date().toLocaleTimeString("pt-PT");
+}
+
+function abrirFicheiro(conteudo, nomeFicheiro) {
+  if (!estado.nome) throw new Error("Escreve primeiro o teu nome.");
+  const linhas = lerJsonl(conteudo, nomeFicheiro);
+  if (!linhas.length) throw new Error("O ficheiro está vazio.");
+  estado.ficheiro = nomeBase(nomeFicheiro);
+  estado.docs = linhas.map(d => ({ doc_id: d.doc_id, text: d.text }));
+  const doFicheiro = Object.fromEntries(linhas.map(d => [d.doc_id, d]));
+  const temNoFicheiro = linhas.some(d => d.label.length || d.concluido || d.comentario);
+  const guardado = estado.teste ? null : JSON.parse(localStorage.getItem(chave()) || "null");
+  let origem = doFicheiro;
+  if (guardado && (!temNoFicheiro || confirm(
+      `Há trabalho de ${estado.nome} sobre ${estado.ficheiro} guardado neste browser (${guardado.atualizado}).\n\n` +
+      "OK: continuar o trabalho guardado.\nCancelar: usar as anotações que vêm no ficheiro.")))
+    origem = guardado.anot;
+  // Só ficam anotações de documentos deste ficheiro, com posições dentro do texto.
+  estado.anot = {};
+  for (const d of estado.docs) {
+    const a = origem[d.doc_id] || {};
+    estado.anot[d.doc_id] = {
+      label: (a.label || []).filter(([i, f, t]) => 0 <= i && i < f && f <= d.text.length && TIPOS.includes(t)),
+      concluido: !!a.concluido, comentario: a.comentario || "" };
+  }
+  const porFazer = estado.docs.findIndex(d => !estado.anot[d.doc_id].concluido);
+  estado.atual = porFazer >= 0 ? porFazer : 0;
+  estado.selecionada = null;
+  $("nome").readOnly = true;
+  $("trocar").hidden = false;
+  $("exportar").disabled = false;
+  $("estadoFicheiro").textContent = `${nomeFicheiro}: ${estado.docs.length} documentos` +
+    (origem === doFicheiro ? "" : " (a continuar o trabalho guardado neste browser)");
+  desenhar();
+}
+
+// ------------------------------------------------------------------------------- anotar
+function mensagem(texto, ok = false) {
+  $("mensagem").textContent = texto;
+  $("mensagem").className = ok ? "ok" : "";
+}
+
+// Posições [início, fim) da seleção do rato dentro do texto, em UTF-16; null se não houver.
+function selecaoNoTexto() {
+  const s = window.getSelection();
+  if (!s.rangeCount || s.isCollapsed) return null;
+  const r = s.getRangeAt(0), caixa = $("texto");
+  if (!caixa.contains(r.startContainer) || !caixa.contains(r.endContainer)) return null;
+  const pos = (no, off) => { const q = document.createRange(); q.setStart(caixa, 0); q.setEnd(no, off); return q.toString().length; };
+  const ini = pos(r.startContainer, r.startOffset), fim = pos(r.endContainer, r.endOffset);
+  if (docAtual().text.slice(ini, fim) !== r.toString()) {   // nunca deve acontecer: as etiquetas não entram no texto
+    mensagem("Erro interno: a seleção não bate com o texto. Avisa quem fez a página.");
+    return null;
+  }
+  return [ini, fim];
+}
+
+function etiquetar(tipo) {
+  const d = docAtual(), a = anotAtual();
+  const sel = selecaoNoTexto();
+  if (!sel) {
+    if (estado.selecionada === null) return mensagem("Seleciona primeiro um pedaço do texto.");
+    a.label[estado.selecionada][2] = tipo;
+    return mudou(`Tipo mudado para ${tipo}.`);
+  }
+  const [ini, fim] = ajustar(d.text, sel[0], sel[1]);
+  if (ini >= fim) return mensagem("A seleção só tem espaços ou pontuação.");
+  const choque = a.label.find(e => sobrepoe(e, [ini, fim]));
+  if (choque)
+    return mensagem(`Sobrepõe-se a «${d.text.slice(choque[0], choque[1])}» (${choque[2]}): cada pedaço de texto tem no máximo um tipo.`);
+  a.label.push([ini, fim, tipo]);
+  a.label.sort((x, y) => x[0] - y[0]);
+  estado.selecionada = null;
+  window.getSelection().removeAllRanges();
+  mudou(`${tipo}: «${d.text.slice(ini, fim)}»`);
+}
+
+function apagar(i) {
+  const d = docAtual(), [e] = anotAtual().label.splice(i, 1);
+  estado.selecionada = null;
+  mudou(`Apagado: «${d.text.slice(e[0], e[1])}»`);
+}
+
+function mudou(texto) {
+  guardarLocal();
+  desenhar();
+  if (texto) mensagem(texto, true);
+}
+
+function ir(i) {
+  if (i < 0 || i >= estado.docs.length) return;
+  estado.atual = i;
+  estado.selecionada = null;
+  mensagem("");
+  desenhar();
+}
+
+function concluir() {
+  anotAtual().concluido = true;
+  guardarLocal();
+  if (estado.atual + 1 < estado.docs.length) ir(estado.atual + 1);
+  else { desenhar(); mensagem("Era o último documento. Exporta quando acabares.", true); }
+}
+
+function desenhar() {
+  const d = docAtual(), a = anotAtual(), t = d.text;
+  const feitos = estado.docs.filter(x => estado.anot[x.doc_id].concluido).length;
+  // lista lateral
+  $("lista").replaceChildren(...estado.docs.map((x, k) => {
+    const ax = estado.anot[x.doc_id], div = document.createElement("div");
+    div.textContent = `${k + 1}. ${x.doc_id.replace(/^.*:/, "")} ${ax.concluido ? "✓" : ""}${ax.label.length ? " · " + ax.label.length : ""}`;
+    if (ax.concluido) div.classList.add("feito");
+    if (k === estado.atual) div.classList.add("atual");
+    div.onclick = () => ir(k);
+    return div;
+  }));
+  $("lista").children[estado.atual].scrollIntoView({ block: "nearest" });
+  // cabeçalho
+  $("cabecalho").innerHTML = "";
+  $("cabecalho").append(`Documento `, Object.assign(document.createElement("b"), { textContent: `${estado.atual + 1} de ${estado.docs.length}` }),
+    ` · ${d.doc_id} · ${a.concluido ? "concluído" : "por concluir"} · ${feitos} de ${estado.docs.length} concluídos`);
+  // texto, com as entidades marcadas (o tipo aparece por CSS e não entra na seleção)
+  const caixa = $("texto");
+  caixa.replaceChildren();
+  let pos = 0;
+  a.label.forEach((e, i) => {
+    if (e[0] > pos) caixa.append(t.slice(pos, e[0]));
+    const m = document.createElement("mark");
+    m.className = `ent t-${e[2]}` + (i === estado.selecionada ? " sel" : "");
+    m.dataset.tipo = e[2];
+    m.textContent = t.slice(e[0], e[1]);
+    m.onclick = () => {
+      if (!window.getSelection().isCollapsed) return;
+      estado.selecionada = estado.selecionada === i ? null : i;
+      desenhar();
+    };
+    caixa.append(m);
+    pos = e[1];
+  });
+  if (pos < t.length) caixa.append(t.slice(pos));
+  // lista de entidades
+  const ent = $("entidades");
+  ent.replaceChildren();
+  if (!a.label.length) ent.append(Object.assign(document.createElement("span"), { className: "suave", textContent: "Sem entidades." }));
+  else {
+    const tab = document.createElement("table");
+    a.label.forEach((e, i) => {
+      const tr = tab.insertRow(), sel = document.createElement("select"), apg = document.createElement("button");
+      tr.insertCell().textContent = t.slice(e[0], e[1]);
+      for (const tipo of TIPOS) sel.add(new Option(tipo, tipo, false, tipo === e[2]));
+      sel.onchange = () => { e[2] = sel.value; sel.blur(); mudou(`Tipo mudado para ${sel.value}.`); };
+      tr.insertCell().append(sel);
+      apg.textContent = "apagar";
+      apg.onclick = () => apagar(i);
+      tr.insertCell().append(apg);
+      if (i === estado.selecionada) tr.style.fontWeight = "600";
+    });
+    ent.append(tab);
+  }
+  $("comentario").value = a.comentario;
+}
+
+// ------------------------------------------------------------------------------- exportar
+function gerarExportacao() {
+  return estado.docs.map(d => {
+    const a = estado.anot[d.doc_id];
+    const label = a.label.map(([i, f, t]) => [paraCodePoints(d.text, i), paraCodePoints(d.text, f), t]).sort((x, y) => x[0] - y[0]);
+    return JSON.stringify({ doc_id: d.doc_id, text: d.text, label, anotador: estado.nome, cor: estado.cor,
+                            concluido: a.concluido, comentario: a.comentario });
+  }).join("\n") + "\n";
+}
+
+function exportar() {
+  const faltam = estado.docs.filter(d => !estado.anot[d.doc_id].concluido).length;
+  if (faltam && !confirm(`Ainda há ${faltam} documento(s) por concluir. Exportar mesmo assim?`)) return;
+  const nome = `${estado.ficheiro}__${limparNome(estado.nome)}.jsonl`;
+  const url = URL.createObjectURL(new Blob([gerarExportacao()], { type: "application/x-ndjson" }));
+  const ligacao = Object.assign(document.createElement("a"), { href: url, download: nome });
+  ligacao.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  mensagem(`Exportado: ${nome} (na pasta das transferências).`, true);
+}
+
+// ------------------------------------------------------------------------------- comparar
+// lista: [{nome, conteudo}]. Devolve o resumo (para os testes) e desenha a vista.
+function compararFicheiros(lista) {
+  const membros = lista.map(f => {
+    const linhas = lerJsonl(f.conteudo, f.nome);
+    return { nome: (linhas[0] && linhas[0].anotador) || f.nome, cor: (linhas[0] && linhas[0].cor) || "",
+             docs: new Map(linhas.map(d => [d.doc_id, d])) };
+  });
+  // a cor de cada exportação; se faltar ou se repetir, usa-se a seguinte da paleta
+  const usadas = new Set();
+  for (const m of membros) {
+    if (!m.cor || usadas.has(m.cor)) m.cor = CORES.find(c => !usadas.has(c)) || "#000";
+    usadas.add(m.cor);
+  }
+  $("legenda").replaceChildren(...membros.map(m => {
+    const s = document.createElement("span");
+    s.append(Object.assign(document.createElement("span"), { className: "bola" }), m.nome);
+    s.firstChild.style.background = m.cor;
+    return s;
+  }));
+  const ids = [...new Set(membros.flatMap(m => [...m.docs.keys()]))]
+    .filter(id => membros.filter(m => m.docs.has(id)).length >= 2).sort();
+  const caixa = $("docsComparar");
+  caixa.replaceChildren();
+  let linhas = 0, iguais = 0;
+  for (const id of ids) {
+    const r = desenharDocComparado(id, membros);
+    linhas += r.linhas; iguais += r.iguais;
+    caixa.append(r.el);
+  }
+  $("resumoComparar").textContent = ids.length
+    ? `${ids.length} documento${ids.length === 1 ? "" : "s"} em comum · ${iguais} de ${linhas} entidades iguais em todas as pessoas (mesmo início, fim e tipo). ` +
+      "A concordância do artigo calcula-se com python -m src.extract --concordancia."
+    : "Não há documentos anotados por duas pessoas nestas exportações.";
+  return { documentos: ids.length, linhas, iguais };
+}
+
+function desenharDocComparado(id, membros) {
+  const ms = membros.filter(m => m.docs.has(id));
+  const texto = ms[0].docs.get(id).text;
+  const el = document.createElement("div");
+  el.className = "doc-comp painel";
+  const titulo = document.createElement("h3");
+  titulo.textContent = id;
+  el.append(titulo);
+  if (ms.some(m => m.docs.get(id).text !== texto)) {
+    el.append("O texto deste documento difere entre as exportações: não se compara.");
+    return { el, linhas: 0, iguais: 0 };
+  }
+  const faltam = ms.filter(m => !m.docs.get(id).concluido).map(m => m.nome);
+  if (faltam.length) el.append(Object.assign(document.createElement("div"), { className: "suave", textContent: `Por concluir: ${faltam.join(", ")}` }));
+  const ents = ms.map(m => m.docs.get(id).label);
+  // texto: cortado em todas as fronteiras; cada pessoa tem uma faixa da sua cor por baixo
+  const cortes = [...new Set([0, texto.length, ...ents.flat().flatMap(e => [e[0], e[1]])])].sort((a, b) => a - b);
+  const caixa = document.createElement("div");
+  caixa.className = "texto-comp";
+  for (let k = 0; k + 1 < cortes.length; k++) {
+    const [a, b] = [cortes[k], cortes[k + 1]];
+    const tipos = ents.map(es => { const e = es.find(e => e[0] <= a && b <= e[1]); return e ? e[2] : null; });
+    if (tipos.every(t => t === null)) { caixa.append(texto.slice(a, b)); continue; }
+    const s = document.createElement("span");
+    s.className = "seg" + (tipos.every(t => t === tipos[0]) ? "" : " diverge");
+    s.textContent = texto.slice(a, b);
+    s.title = ms.map((m, j) => `${m.nome}: ${tipos[j] || "—"}`).join(" · ");
+    const camadas = ms.map((m, j) => tipos[j] ? { cor: m.cor, faixa: membros.indexOf(m) } : null).filter(Boolean);
+    s.style.backgroundImage = camadas.map(c => `linear-gradient(${c.cor}, ${c.cor})`).join(", ");
+    s.style.backgroundSize = camadas.map(() => "100% 3px").join(", ");
+    s.style.backgroundPosition = camadas.map(c => `0 calc(100% - ${4 * c.faixa}px)`).join(", ");
+    s.style.paddingBottom = `${4 * membros.length}px`;
+    caixa.append(s);
+  }
+  el.append(caixa);
+  // tabela: cada entidade distinta e o que cada pessoa marcou
+  const spans = [...new Map(ents.flat().map(e => [`${e[0]}-${e[1]}`, [e[0], e[1]]])).values()].sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  const tab = document.createElement("table");
+  tab.className = "comp";
+  const cab = tab.insertRow();
+  for (const h of ["Texto", ...ms.map(m => m.nome), ""]) cab.append(Object.assign(document.createElement("th"), { textContent: h }));
+  let iguais = 0;
+  for (const sp of spans) {
+    const tr = tab.insertRow();
+    tr.insertCell().textContent = texto.slice(sp[0], sp[1]);
+    const exatos = ents.map(es => es.find(e => e[0] === sp[0] && e[1] === sp[1]));
+    exatos.forEach((e, j) => {
+      const outro = e ? null : ents[j].find(x => sobrepoe(x, sp));
+      tr.insertCell().textContent = e ? e[2] : outro ? `≈ «${texto.slice(outro[0], outro[1])}» ${outro[2]}` : "—";
+    });
+    const igual = exatos.every(e => e && e[2] === exatos[0][2]);
+    tr.insertCell().textContent = igual ? "igual" : "diferente";
+    tr.className = igual ? "igual" : "diferente";
+    if (igual) iguais++;
+  }
+  if (spans.length) el.append(tab);
+  else el.append(Object.assign(document.createElement("div"), { className: "suave", textContent: "Ninguém marcou entidades neste documento." }));
+  return { el, linhas: spans.length, iguais };
+}
+
+// ------------------------------------------------------------------------------- interface
+function escolherCor(cor) {
+  estado.cor = cor;
+  document.documentElement.style.setProperty("--cor-membro", cor);
+  for (const b of $("paleta").children) b.classList.toggle("escolhida", b.dataset.cor === cor);
+  localStorage.setItem("anotar:cor", cor);
+}
+
+function mudarVista(vista) {
+  $("vistaAnotar").hidden = vista !== "anotar";
+  $("vistaComparar").hidden = vista !== "comparar";
+  $("tabAnotar").classList.toggle("ativa", vista === "anotar");
+  $("tabComparar").classList.toggle("ativa", vista === "comparar");
+}
+
+function iniciar() {
+  for (const cor of CORES) {
+    const b = document.createElement("button");
+    b.dataset.cor = cor;
+    b.style.background = cor;
+    b.title = cor;
+    b.onclick = () => escolherCor(cor);
+    $("paleta").append(b);
+  }
+  estado.nome = localStorage.getItem("anotar:nome") || "";
+  $("nome").value = estado.nome;
+  escolherCor(localStorage.getItem("anotar:cor") || CORES[0]);
+  $("nome").oninput = () => { estado.nome = $("nome").value.trim(); localStorage.setItem("anotar:nome", estado.nome); };
+  $("trocar").onclick = () => location.reload();
+  $("tabAnotar").onclick = () => mudarVista("anotar");
+  $("tabComparar").onclick = () => mudarVista("comparar");
+  for (const [k, tipo] of TIPOS.entries()) {
+    const b = document.createElement("button");
+    b.className = `b-${tipo}`;
+    b.innerHTML = `<kbd>${k + 1}</kbd>${tipo}`;
+    b.onclick = () => etiquetar(tipo);
+    $("etiquetas").append(b);
+  }
+  // Os botões não ficam com o foco nem desfazem a seleção do texto ao serem clicados.
+  document.querySelectorAll("button").forEach(b => b.addEventListener("mousedown", e => e.preventDefault()));
+  $("anterior").onclick = () => ir(estado.atual - 1);
+  $("seguinte").onclick = () => ir(estado.atual + 1);
+  $("concluir").onclick = concluir;
+  $("exportar").onclick = exportar;
+  $("comentario").oninput = () => { anotAtual().comentario = $("comentario").value; guardarLocal(); };
+  $("ficheiro").onchange = async ev => {
+    const f = ev.target.files[0];
+    if (!f) return;
+    try { abrirFicheiro(await lerFicheiro(f), f.name); }
+    catch (e) { $("estadoFicheiro").textContent = e.message; ev.target.value = ""; }
+  };
+  $("ficheirosComparar").onchange = async ev => {
+    try { compararFicheiros(await Promise.all([...ev.target.files].map(async f => ({ nome: f.name, conteudo: await lerFicheiro(f) })))); }
+    catch (e) { $("resumoComparar").textContent = e.message; }
+  };
+  document.addEventListener("keydown", ev => {
+    if ($("vistaAnotar").hidden || !estado.docs.length) return;
+    const foco = document.activeElement.tagName;
+    if (["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(foco)) return;
+    const n = ["1", "2", "3", "4"].indexOf(ev.key);
+    if (n >= 0) etiquetar(TIPOS[n]);
+    else if ((ev.key === "Delete" || ev.key === "Backspace") && estado.selecionada !== null) apagar(estado.selecionada);
+    else if (ev.key === "Enter") concluir();
+    else if (ev.key === "ArrowRight") ir(estado.atual + 1);
+    else if (ev.key === "ArrowLeft") ir(estado.atual - 1);
+    else if (ev.key === "Escape") { estado.selecionada = null; desenhar(); }
+    else return;
+    ev.preventDefault();
+  });
+}
+
+// ------------------------------------------------------------------------------- testes
+// Abrir com #teste: usa um resumo inventado (com um carácter fora do plano básico), não grava nada
+// no browser e escreve o resultado em document.title e em #resultadoTestes.
+function selecionarNoTexto(ini, fim) {
+  const caixa = $("texto");
+  const achar = alvo => {
+    const w = document.createTreeWalker(caixa, NodeFilter.SHOW_TEXT);
+    let n, vistos = 0;
+    while ((n = w.nextNode())) { if (vistos + n.length >= alvo) return [n, alvo - vistos]; vistos += n.length; }
+    throw new Error("posição fora do texto");
+  };
+  const r = document.createRange();
+  r.setStart(...achar(ini));
+  r.setEnd(...achar(fim));
+  window.getSelection().removeAllRanges();
+  window.getSelection().addRange(r);
+}
+
+function correrTestes() {
+  estado.teste = true;
+  const res = [];
+  const ok = (cond, msg) => res.push((cond ? "ok     " : "FALHA  ") + msg);
+  const T = "Foram inquiridos 128 enfermeiros no Centro Hospitalar do Alto Ave (CHAA), em Braga, " +
+            "no distrito \u{1D465} de Viana do Castelo, através de um questionário online.";
+  ok(T.length === Array.from(T).length + 1, "o texto de teste tem um carácter fora do plano básico");
+  let ida = true;
+  for (let cp = 0; cp <= Array.from(T).length; cp++) ida = ida && paraCodePoints(T, paraUtf16(T, cp)) === cp;
+  ok(ida, "code points -> UTF-16 -> code points dá a mesma posição");
+  const aj = (de, ate) => {
+    const i = T.indexOf(de);
+    if (i < 0) return false;
+    const [a, b] = ajustar(T, i, i + de.length);
+    return T.slice(a, b) === ate;
+  };
+  ok(aj("spitalar do Alto A", "Hospitalar do Alto Ave"), "ajustar: alarga às palavras inteiras");
+  ok(aj(" Braga,", "Braga"), "ajustar: tira o espaço e a vírgula");
+  ok(aj("(CHAA)", "CHAA"), "ajustar: tira os parênteses");
+  ok(aj("28 enfermeir", "128 enfermeiros"), "ajustar: alarga o número e o nome");
+
+  estado.nome = "Teste A";
+  estado.cor = CORES[0];
+  abrirFicheiro(JSON.stringify({ doc_id: "teste:1", text: T, label: [] }) + "\n", "ie_teste.jsonl");
+  const marcar = (trecho, tipo) => { const i = T.indexOf(trecho); selecionarNoTexto(i, i + trecho.length); etiquetar(tipo); };
+  marcar("28 enfermeir", "AMOSTRA");
+  marcar("Centro Hospitalar do Alto Ave", "ORG");
+  marcar("CHAA", "ORG");
+  marcar("Viana do Castelo", "LOC");
+  marcar("questionário online", "METODO");
+  marcar("Alto Ave", "LOC");                                      // sobrepõe-se ao ORG: recusado
+  const a = anotAtual();
+  ok(a.label.length === 5, `5 entidades marcadas e a sobreposta recusada (${a.label.length})`);
+  ok($("mensagem").textContent.startsWith("Sobrepõe-se"), "a sobreposição dá uma mensagem");
+  ok([...$("texto").querySelectorAll("mark")].map(m => m.textContent).join("|") ===
+     "128 enfermeiros|Centro Hospitalar do Alto Ave|CHAA|Viana do Castelo|questionário online", "o texto mostra as 5 entidades");
+  ok($("texto").textContent === T, "o texto mostrado é igual ao original (as etiquetas não entram nele)");
+
+  const exp = gerarExportacao();
+  $("exportTeste").textContent = exp;
+  const linha = JSON.parse(exp);
+  const cps = Array.from(T);
+  ok(linha.label.map(([i, f]) => cps.slice(i, f).join("")).join("|") ===
+     "128 enfermeiros|Centro Hospitalar do Alto Ave|CHAA|Viana do Castelo|questionário online",
+     "a exportação tem as posições em code points, como o Python");
+  ok(linha.text === T && linha.anotador === "Teste A", "a exportação tem o texto inalterado e o anotador");
+  const volta = lerJsonl(exp, "exp.jsonl")[0].label;
+  ok(JSON.stringify(volta) === JSON.stringify(a.label), "exportar e voltar a ler dá as mesmas posições");
+
+  // Duas pessoas: B não marcou o método e marcou Braga.
+  const cp = s => paraCodePoints(T, T.indexOf(s));
+  const lb = [["128 enfermeiros", "AMOSTRA"], ["Centro Hospitalar do Alto Ave", "ORG"], ["CHAA", "ORG"], ["Braga", "LOC"], ["Viana do Castelo", "LOC"]]
+    .map(([s, t]) => [cp(s), cp(s) + Array.from(s).length, t]);
+  const expB = JSON.stringify({ doc_id: "teste:1", text: T, label: lb, anotador: "Teste B", cor: CORES[1], concluido: true }) + "\n";
+  const r = compararFicheiros([{ nome: "a.jsonl", conteudo: exp }, { nome: "b.jsonl", conteudo: expB }]);
+  ok(r.documentos === 1 && r.linhas === 6 && r.iguais === 4, `comparar: 1 documento, 4 de 6 entidades iguais (${r.iguais} de ${r.linhas})`);
+
+  const falhas = res.filter(l => l.startsWith("FALHA")).length;
+  document.title = falhas ? `TESTES FALHARAM (${falhas})` : `TESTES OK (${res.length})`;
+  $("resultadoTestes").textContent = res.join("\n");
+  $("resultadoTestes").hidden = false;
+  if (location.hash === "#teste-comparar") mudarVista("comparar");
+}
+
+iniciar();
+if (location.hash.startsWith("#teste")) {
+  try { correrTestes(); }
+  catch (e) { document.title = "TESTES FALHARAM (exceção)"; $("resultadoTestes").textContent = e.stack; $("resultadoTestes").hidden = false; }
+}
+</script>
+</body>
+</html>

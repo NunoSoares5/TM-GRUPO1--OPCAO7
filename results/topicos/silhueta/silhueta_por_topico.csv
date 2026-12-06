@@ -1,0 +1,16 @@
+topico,rotulo,n_docs,silhueta_original_media,silhueta_original_mediana,pct_negativa_original,vizinho_dos_negativos,pct_negativos_para_esse_vizinho,silhueta_umap_media,norma_do_centro,cosseno_centro_global,coerencia_cv
+0,Materiais e comportamento estrutural,1479,0.0396,0.0488,37.3901,9,67.6311,0.334,0.7689,0.8402,0.7741
+1,Educação escolar e práticas de ensino,1264,0.1295,0.1347,4.5886,4,82.7586,0.3961,0.8472,0.8859,0.8959
+2,Gestão de pessoas e comportamento organizacional,791,0.0281,0.0303,38.3059,9,59.0759,0.396,0.805,0.9263,0.6768
+3,"Sistemas computacionais, software e redes",1341,-0.0066,0.0099,46.8307,9,89.9682,0.4281,0.7892,0.9115,0.6468
+4,Ensino da música e prática pedagógica em estágio,827,0.0722,0.0696,20.4353,1,97.6331,0.2186,0.8355,0.8224,0.8504
+5,"Marketing, comunicação e redes sociais",861,0.0176,0.0248,43.0894,9,35.31,0.3555,0.7565,0.8818,0.7499
+6,"Arquitetura, território e património",697,0.0604,0.0668,32.4247,10,27.8761,0.4812,0.7424,0.8233,0.7102
+7,Saúde e cuidados clínicos,925,0.0582,0.0712,26.2703,9,52.6749,0.3222,0.7913,0.9208,0.8347
+8,"Biologia celular e molecular, bioquímica",1676,0.1234,0.1514,19.4511,9,38.0368,0.4704,0.7695,0.7909,0.7414
+9,Melhoria de processos e produção (Lean),1393,0.2812,0.2921,0.3589,1,40.0,0.4485,0.8625,0.932,0.6966
+10,"Energia, edifícios e sustentabilidade",783,0.029,0.0399,37.8033,9,73.6486,0.2848,0.7845,0.9011,0.7292
+11,Direito e políticas públicas,929,-0.0077,-0.0007,50.4844,13,39.2324,0.3838,0.7171,0.835,0.7804
+12,"Infância, família e desenvolvimento psicossocial",1019,0.0144,0.018,43.474,1,54.8533,0.3425,0.7775,0.8788,0.6593
+13,Finanças e desempenho das empresas,777,0.0691,0.0831,29.8584,9,81.4655,0.4004,0.8019,0.8853,0.6512
+14,"Línguas, tradução e ensino do português",550,-0.0793,-0.0699,73.0909,4,66.1692,0.3499,0.7173,0.8048,0.7094

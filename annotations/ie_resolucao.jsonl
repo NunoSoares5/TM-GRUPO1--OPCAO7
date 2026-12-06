@@ -1,0 +1,34 @@
+{"doc_id": "oai:repositorium.uminho.pt:1822/89089", "caso": "só A", "A": [958, 979, "METODO"], "B": null, "decisao": "B"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/41580", "caso": "só B", "A": null, "B": [704, 729, "AMOSTRA"], "decisao": "B"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/82012", "caso": "fronteira", "A": [154, 177, "METODO"], "B": [165, 177, "METODO"], "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/82012", "caso": "fronteira", "A": [493, 517, "LOC"], "B": [504, 517, "LOC"], "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/60391", "caso": "só A", "A": [1331, 1354, "METODO"], "B": null, "decisao": "B"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/71316", "caso": "fronteira", "A": [1215, 1248, "METODO"], "B": [1215, 1267, "METODO"], "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/71316", "caso": "só A", "A": [1725, 1742, "METODO"], "B": null, "decisao": "B"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/71316", "caso": "só B", "A": null, "B": [631, 652, "METODO"], "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/71316", "caso": "só B", "A": null, "B": [1002, 1025, "METODO"], "decisao": "B"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/81677", "caso": "só A", "A": [878, 907, "METODO"], "B": null, "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/102256", "caso": "só A", "A": [1304, 1371, "METODO"], "B": null, "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/102256", "caso": "fronteira", "A": [1415, 1435, "METODO"], "B": [1415, 1459, "METODO"], "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/102256", "caso": "fronteira", "A": [1523, 1536, "METODO"], "B": [1523, 1547, "METODO"], "decisao": "B"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/102256", "caso": "só B", "A": null, "B": [423, 432, "AMOSTRA"], "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/102256", "caso": "só B", "A": null, "B": [1077, 1095, "METODO"], "decisao": "B"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/102256", "caso": "só B", "A": null, "B": [1498, 1516, "METODO"], "decisao": "B"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/104309", "caso": "só B", "A": null, "B": [1177, 1204, "METODO"], "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/104309", "caso": "só B", "A": null, "B": [1206, 1209, "METODO"], "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/104309", "caso": "só B", "A": null, "B": [1213, 1234, "METODO"], "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/104309", "caso": "só B", "A": null, "B": [1236, 1238, "METODO"], "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/104309", "caso": "só B", "A": null, "B": [1298, 1301, "METODO"], "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/104309", "caso": "só B", "A": null, "B": [1628, 1630, "METODO"], "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/96839", "caso": "só A", "A": [1383, 1395, "METODO"], "B": null, "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/23992", "caso": "só A", "A": [2052, 2091, "METODO"], "B": null, "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/91271", "caso": "fronteira", "A": [1166, 1200, "METODO"], "B": [1166, 1176, "METODO"], "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/91271", "caso": "fronteira", "A": [1166, 1200, "METODO"], "B": [1177, 1200, "METODO"], "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/23785", "caso": "só B", "A": null, "B": [1736, 1779, "METODO"], "decisao": "B"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/79751", "caso": "fronteira", "A": [871, 903, "AMOSTRA"], "B": [871, 914, "AMOSTRA"], "decisao": "B"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/79751", "caso": "fronteira", "A": [1304, 1326, "METODO"], "B": [1304, 1337, "METODO"], "decisao": "B"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/79751", "caso": "só B", "A": null, "B": [1235, 1244, "METODO"], "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/35399", "caso": "fronteira e tipo", "A": [1547, 1561, "ORG"], "B": [1556, 1561, "LOC"], "decisao": "A"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/35399", "caso": "só B", "A": null, "B": [1517, 1543, "AMOSTRA"], "decisao": "B"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/30749", "caso": "só B", "A": null, "B": [560, 585, "METODO"], "decisao": "B"}
+{"doc_id": "oai:repositorium.uminho.pt:1822/30749", "caso": "só B", "A": null, "B": [652, 677, "AMOSTRA"], "decisao": "A"}

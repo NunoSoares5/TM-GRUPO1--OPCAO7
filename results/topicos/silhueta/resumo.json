@@ -1,0 +1,17 @@
+{
+ "modelo": "bertopic k=15 (cache data/interim/demo)",
+ "documentos": 15312,
+ "similaridade_cosseno_media_entre_pares": 0.4716,
+ "silhueta_original_cosseno": {
+  "todos": 0.0683,
+  "amostra_do_selecao": 0.0684,
+  "selecao_k_csv": 0.0684,
+  "pct_documentos_negativos": 30.9
+ },
+ "silhueta_umap_euclidiana": {
+  "todos": 0.3819,
+  "pct_documentos_negativos": 1.7,
+  "nota": "otimista: espaço onde o KMeans agrupou"
+ },
+ "correlacao_spearman_silhueta_coerencia_por_topico": 0.293
+}

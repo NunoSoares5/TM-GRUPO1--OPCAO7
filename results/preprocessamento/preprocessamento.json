@@ -1,0 +1,38 @@
+{
+  "documentos_dev": 15312,
+  "modelo_spacy": "pt_core_news_lg 3.8.0",
+  "tempo_spacy_s": 461.2,
+  "hifen_partido_no_resumo": {
+    "deixar": 244,
+    "restaurar hífen": 47,
+    "juntar": 83
+  },
+  "ao90": {
+    "pares_na_lista": 339,
+    "substituicoes_nos_resumos": 7945,
+    "resumos_com_substituicoes": 2874,
+    "resumos_com_substituicoes_%": 18.8,
+    "mais_frequentes": {
+      "objectivo": 441,
+      "aspectos": 292,
+      "sector": 290,
+      "projecto": 289,
+      "perspectiva": 255,
+      "conceptual": 239,
+      "percepção": 213,
+      "carácter": 197,
+      "factores": 189,
+      "arquitectura": 164,
+      "espectroscopia": 158,
+      "concepção": 143,
+      "actividade": 141,
+      "objectivos": 134,
+      "espectro": 117
+    }
+  },
+  "stopwords_nltk": 207,
+  "lemas_em_mais_de_50%_dos_documentos": 3,
+  "lemas_em_mais_de_30%_dos_documentos": 26,
+  "lemas_em_mais_de_20%_dos_documentos": 61,
+  "lemas_em_mais_de_10%_dos_documentos": 221
+}

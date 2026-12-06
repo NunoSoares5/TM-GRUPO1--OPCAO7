@@ -1,0 +1,26 @@
+{
+  "metodo": "marcadores lexicais e ortográficos que não dependem do AO90 (src/characterize.py, MARCADORES). 'maioria' = a variante com mais marcadores; 'margem_2' = só com pelo menos 2 marcadores a mais. A proporção real fica entre as duas.",
+  "documentos": 19141,
+  "maioria": {
+    "%": {
+      "PT-PT": 49.2,
+      "indeterminado": 46.7,
+      "PT-BR": 4.1
+    },
+    "%_PT-BR_por_tipo": {
+      "doutoramento": 9.6,
+      "mestrado": 3.3
+    }
+  },
+  "margem_2": {
+    "%": {
+      "indeterminado": 73.7,
+      "PT-PT": 24.6,
+      "PT-BR": 1.7
+    },
+    "%_PT-BR_por_tipo": {
+      "doutoramento": 4.8,
+      "mestrado": 1.2
+    }
+  }
+}

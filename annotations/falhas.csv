@@ -1,0 +1,41 @@
+n,doc_id,escola_verdadeira,escola_prevista,categoria,nota
+1,oai:repositorium.uminho.pt:1822/23111,Escola de Engenharia,Escola de Ciências,interdisciplinaridade,Química e bioprocessos; tema mesmo na fronteira entre Engenharia e Ciências
+2,oai:repositorium.uminho.pt:1822/23739,Instituto de Educação,Instituto de Ciências Sociais,interdisciplinaridade,Cruza educação com media e ciências sociais
+3,oai:repositorium.uminho.pt:1822/24013,"Escola de Letras, Artes e Ciências Humanas",Instituto de Educação,interdisciplinaridade,Ensino de inglês e cinema (título em inglês e resumo em pt); mistura ELACH com Educação
+4,oai:repositorium.uminho.pt:1822/24793,Escola de Psicologia,Instituto de Educação,interdisciplinaridade,Psicologia da educação e orientação vocacional; área na fronteira entre Psicologia e Educação
+5,oai:repositorium.uminho.pt:1822/27470,Escola de Engenharia,Instituto de Ciências Sociais,resumo curto ou genérico,Resumo demasiado curto e vago; quase sem termos técnicos para distinguir a área
+6,oai:repositorium.uminho.pt:1822/33792,Instituto de Ciências Sociais,"Escola de Letras, Artes e Ciências Humanas",tema típico da escola prevista,Sobre teatro e representação; o vocabulário é todo da área das artes e letras
+7,oai:repositorium.uminho.pt:1822/36299,Instituto de Ciências Sociais,"Escola de Economia, Gestão e Ciência Política",tema típico da escola prevista,Segurança global e relações internacionais; termos típicos de ciência política e economia
+8,oai:repositorium.uminho.pt:1822/38457,Instituto de Educação,"Escola de Economia, Gestão e Ciência Política",interdisciplinaridade,Governação e gestão do ensino superior; junta educação com gestão
+9,oai:repositorium.uminho.pt:1822/42669,"Escola de Economia, Gestão e Ciência Política",Instituto de Educação,interdisciplinaridade,Formação em contexto de ONG; mistura gestão de organizações com educação
+10,oai:repositorium.uminho.pt:1822/46601,Escola de Engenharia,Instituto de Educação,interdisciplinaridade,Segurança escolar trabalhada com alunos; cruza engenharia com contexto educativo
+11,oai:repositorium.uminho.pt:1822/55985,Escola de Ciências,Escola de Engenharia,vocabulário técnico partilhado,Usa muito vocabulário de programação e e-learning que o modelo associa logo a Engenharia
+12,oai:repositorium.uminho.pt:1822/60013,Instituto de Ciências Sociais,"Escola de Economia, Gestão e Ciência Política",interdisciplinaridade,Sociologia do trabalho e empresas familiares; fica a meio caminho entre ICS e Gestão
+13,oai:repositorium.uminho.pt:1822/60413,"Escola de Economia, Gestão e Ciência Política",Escola de Direito,tema típico da escola prevista,Proteção jurídica de refugiados; o texto usa sobretudo linguagem de Direito
+14,oai:repositorium.uminho.pt:1822/61098,"Escola de Economia, Gestão e Ciência Política",Instituto de Ciências Sociais,interdisciplinaridade,Turismo e impacto nos residentes; tema partilhado entre gestão e ciências sociais
+15,oai:repositorium.uminho.pt:1822/65003,Escola de Engenharia,Escola de Ciências,interdisciplinaridade,Materiais e fotocatálise; área partilhada entre Engenharia e Física/Química (Ciências)
+16,oai:repositorium.uminho.pt:1822/65081,Escola de Ciências,Escola de Engenharia,interdisciplinaridade,Desenvolvimento de sensor em alumina anódica; fronteira típica entre Ciências e Engenharia
+17,oai:repositorium.uminho.pt:1822/65324,Escola de Ciências,Escola de Engenharia,vocabulário técnico partilhado,Quimiometria com machine learning; termos de ciência de dados puxaram para Engenharia
+18,oai:repositorium.uminho.pt:1822/70235,"Escola de Economia, Gestão e Ciência Política",Escola de Engenharia,interdisciplinaridade,Gestão de risco em ambiente hospitalar; mistura gestão com engenharia e saúde
+19,oai:repositorium.uminho.pt:1822/72426,Escola de Engenharia,"Escola de Economia, Gestão e Ciência Política",tema típico da escola prevista,Certificações e sustentabilidade na indústria têxtil; mas o foco do texto é quase só gestão
+20,oai:repositorium.uminho.pt:1822/72456,Escola de Engenharia,"Escola de Economia, Gestão e Ciência Política",tema típico da escola prevista,Estratégia e inovação empresarial; apesar de ser de Engenharia o resumo parece de Gestão
+21,oai:repositorium.uminho.pt:1822/76083,Escola de Engenharia,Escola de Ciências,interdisciplinaridade,Nanomedicina e oncologia; cruza engenharia biomédica com ciências e medicina
+22,oai:repositorium.uminho.pt:1822/76751,Instituto de Ciências Sociais,"Escola de Economia, Gestão e Ciência Política",relatório de estágio / projeto,Relatório de estágio sobre recrutamento; texto muito focado em práticas de gestão
+23,oai:repositorium.uminho.pt:1822/78695,Escola de Medicina,Escola de Ciências,tema típico da escola prevista,Estudo de compostos anticancerígenos; foco em química e bioquímica típicas de Ciências
+24,oai:repositorium.uminho.pt:1822/79609,Escola de Psicologia,Instituto de Educação,interdisciplinaridade,Mentoria em contexto escolar; tema partilhado entre Psicologia e Educação
+25,oai:repositorium.uminho.pt:1822/79939,Escola de Engenharia,Escola de Ciências,interdisciplinaridade,Bioinformática e variantes genéticas; fronteira entre Engenharia e Ciências
+26,oai:repositorium.uminho.pt:1822/80264,Escola de Ciências,Escola de Engenharia,interdisciplinaridade,Aplicação de nanomateriais em têxteis; mistura ciência dos materiais com engenharia
+27,oai:repositorium.uminho.pt:1822/81275,Escola de Ciências,Escola de Medicina,vocabulário técnico partilhado,Biomarcadores em lesões orais; terminologia biomédica partilhada com Medicina
+28,oai:repositorium.uminho.pt:1822/81421,Escola de Engenharia,"Escola de Arquitetura, Arte e Design",interdisciplinaridade,Resiliência urbana e planeamento; tema na fronteira entre Engenharia Civil e Arquitetura
+29,oai:repositorium.uminho.pt:1822/82880,"Escola de Economia, Gestão e Ciência Política","Escola de Letras, Artes e Ciências Humanas",tema típico da escola prevista,Politicamente correto e democracia; discurso muito próximo das humanidades e letras
+30,oai:repositorium.uminho.pt:1822/83049,"Escola de Arquitetura, Arte e Design",Escola de Engenharia,interdisciplinaridade,Cerâmica e fabrico aditivo (impressão 3D); cruza Design com Engenharia
+31,oai:repositorium.uminho.pt:1822/84574,Escola de Ciências,Escola de Engenharia,vocabulário técnico partilhado,Análise estatística em R com microdados; vocabulário quantitativo comum a Engenharia
+32,oai:repositorium.uminho.pt:1822/84928,Escola de Ciências,Escola de Engenharia,vocabulário técnico partilhado,Uso de PCA e clustering (k-means); algoritmos que o modelo associa fortemente a Engenharia
+33,oai:repositorium.uminho.pt:1822/86704,Instituto de Investigação I3Bs,Escola de Engenharia,unidade transversal (I3Bs),O I3Bs é um instituto transversal; como trabalha biomateriais o modelo previu Engenharia
+34,oai:repositorium.uminho.pt:1822/87954,"Escola de Letras, Artes e Ciências Humanas",Instituto de Ciências Sociais,interdisciplinaridade,História das ideias e libertinismo; fronteira entre estudos humanísticos (ELACH) e ciências sociais
+35,oai:repositorium.uminho.pt:1822/88242,Instituto de Ciências Sociais,Instituto de Educação,interdisciplinaridade,Documentário e práticas comunitárias; cruza comunicação e ciências sociais com educação
+36,oai:repositorium.uminho.pt:1822/90980,"Escola de Letras, Artes e Ciências Humanas",Escola de Engenharia,relatório de estágio / projeto,Trabalho de projeto aplicado (criação de website) em vez de dissertação tradicional de letras
+37,oai:repositorium.uminho.pt:1822/92382,Escola de Ciências,Escola de Engenharia,interdisciplinaridade,Engenharia de tecidos neuronais com PVDF; tema típico da fronteira Ciências e Engenharia
+38,oai:repositorium.uminho.pt:1822/93245,"Escola de Economia, Gestão e Ciência Política",Escola de Direito,tema típico da escola prevista,Contratação pública; texto dominado por termos legais e jurídicos de Direito
+39,oai:repositorium.uminho.pt:1822/93860,Escola de Direito,Instituto de Ciências Sociais,interdisciplinaridade,Criminologia cultural e rap; cruza Direito com sociologia e ciências sociais
+40,oai:repositorium.uminho.pt:1822/94255,Escola de Psicologia,Escola de Direito,interdisciplinaridade,Justiça e crianças vítimas; tema partilhado entre Psicologia forense e Direito

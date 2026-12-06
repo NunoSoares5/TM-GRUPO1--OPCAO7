@@ -1,0 +1,9 @@
+{
+  "data": "2026-11-26T14:27:09",
+  "commit": "922a1905f641e820507c3b799d11affb4906644e",
+  "versao_regras": 2,
+  "ouro": "annotations/ie_ouro.jsonl",
+  "ouro_sha256": "9dbce1ac2dae2e3d6f7c0ca418faae449a3ff3ce5ab0cf5b4fd867f6080f59f3",
+  "documentos": 100,
+  "seed_bootstrap": 42
+}

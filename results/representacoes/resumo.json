@@ -1,0 +1,38 @@
+{
+  "documentos_dev": 15312,
+  "tfidf": {
+    "parametros": {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "sublinear_tf": true,
+      "min_df": 2,
+      "max_df": 1.0
+    },
+    "colunas": 319692,
+    "nao_zeros_por_doc": 212.0,
+    "segundos": 3.3
+  },
+  "embeddings": {
+    "modelo": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "revisao": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "dimensao": 384,
+    "documentos": 15312,
+    "blocos": 72694,
+    "blocos_por_doc": 4.75,
+    "resumos_com_mais_de_um_bloco_%": 99.7,
+    "tokens_por_resumo_mediana": 434,
+    "tokens_por_resumo_p90": 643,
+    "segundos": 1315,
+    "docs_por_segundo": 11.6,
+    "threads_torch": 6,
+    "cpus_logicos": 12
+  },
+  "vizinho_mesma_escola": {
+    "amostra": 3000,
+    "acaso": 0.211,
+    "tfidf": 0.843,
+    "embeddings": 0.808
+  }
+}

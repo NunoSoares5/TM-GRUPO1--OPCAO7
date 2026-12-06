@@ -1,0 +1,139 @@
+# Configuração central do projeto (ver PLANO.md).
+# Sementes e hiperparâmetros vivem só aqui.
+seed: 42
+
+harvest:
+  base_url: https://repositorium.uminho.pt/server/oai/request
+  metadata_prefix: dim          # formato com todos os campos DSpace
+  sets:
+    col_1822_2: mestrado        # BUM - Dissertações de mestrado
+    col_1822_3: doutoramento    # BUM - Teses de doutoramento
+  raw_dir: data/raw
+  manifest: data_manifest/handles.txt
+  delay_s: 1.0                  # pausa entre pedidos (cortesia para o servidor)
+  timeout_s: 120
+  max_retries: 5
+  user_agent: "IIA-TM-Opcao7/0.1 (trabalho academico UMinho; https://github.com/NunoSoares5/IIA)"
+
+corpus:
+  output: data/processed/corpus.parquet
+  min_palavras: 50
+  dedup_cosseno: 0.9            # cosseno TF-IDF a partir do qual dois resumos são quase-duplicados
+  # Designação encontrada (sdum.uoei ou nome da comunidade) -> designação atual da escola.
+  # Construído a partir de `python -m src.dados.build_corpus --listar-escolas`.
+  # null = ambígua: o registo usa a comunidade, se a tiver, ou fica sem escola.
+  escolas:
+    Escola de Engenharia: Escola de Engenharia
+    Escola de Ciências: Escola de Ciências
+    Escola de Economia, Gestão e Ciência Política: Escola de Economia, Gestão e Ciência Política
+    Escola de Economia e Gestão: Escola de Economia, Gestão e Ciência Política
+    Instituto de Educação: Instituto de Educação
+    Instituto de Estudos da Criança: Instituto de Educação          # integrado no IE
+    Instituto de Ciências Sociais: Instituto de Ciências Sociais
+    Instituto de Ciências Socias: Instituto de Ciências Sociais    # gralha no repositório
+    Escola de Psicologia: Escola de Psicologia
+    Escola Psicologia: Escola de Psicologia                        # gralha no repositório
+    Escola de Direito: Escola de Direito
+    Escola de Letras Artes e Ciências Humanas: Escola de Letras, Artes e Ciências Humanas
+    Instituto de Letras e Ciências Humanas: Escola de Letras, Artes e Ciências Humanas
+    Escola de Medicina: Escola de Medicina
+    Escola de Ciências da Saúde: Escola de Medicina
+    Escola de Arquitetura, Arte e Design: Escola de Arquitetura, Arte e Design
+    Escola de Arquitetura: Escola de Arquitetura, Arte e Design
+    Escola de Arquitectura: Escola de Arquitetura, Arte e Design
+    Escola Superior de Enfermagem: Escola Superior de Enfermagem
+    Instituto de Investigação I3Bs: Instituto de Investigação I3Bs  # poucos docs: decidir no EDA
+    Instituto de Educação e Psicologia: null   # antigo IEP, deu origem ao IE e à EPsi
+    Instituto de Ciências: null
+
+# Decisões da secção 8 do PLANO.md (tomadas a 2026-11-04).
+selecao:
+  acesso: [openAccess]
+  anos: [2012, 2025]            # 2010–2011 com poucos documentos (246 e 486)
+  tipos: [mestrado, doutoramento]
+  relatorios_estagio: true      # incluídos; a coluna relatorio_estagio serve para ablação e tendências
+  excluir_escolas: []           # todas as escolas, incluindo o I3Bs
+
+# Representações (F5). O TF-IDF configura-se em classificacao.tfidf; aqui ficam os embeddings.
+representacoes:
+  embeddings:
+    modelo: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+    revisao: e8f8c211226b894fcb81acc59f3b34ba3efd5f42   # fixada: o modelo no Hugging Face pode mudar
+    max_tokens_bloco: 128       # limite do modelo; os resumos maiores são divididos em blocos de frases
+    batch_size: 32
+    cache: data/interim/embeddings_dev.npy
+
+# Validação cruzada no dev (F6): estratificada pela escola e por grupos de quase-duplicados.
+cv:
+  n_folds: 5
+  n_jobs: 4                     # máquina de referência: 4 cores
+
+# Classificação da escola (F6). As grelhas são afinadas nos mesmos folds: o score do melhor é otimista.
+classificacao:
+  texto:                        # variante da F4 do modelo principal; as outras ficam para a ablação
+    campo: resumo_pt
+    forma: lema
+    ao90: true
+    stopwords: true
+  tfidf:
+    ngram_range: [1, 2]
+    sublinear_tf: true
+    min_df: 2
+  grelha_tfidf:
+    tfidf__max_df: [0.25, 0.5, 1.0]   # stopwords de domínio; 1.0 = nenhuma
+  # 1.ª corrida (6 nov): o melhor alpha (0,1) e o melhor C do SVC (1,0) ficaram no limite da grelha,
+  # ainda a melhorar; as grelhas foram alargadas para esse lado. Na LR, C = 10 e C = 30 empatam.
+  # 22 nov: o alpha = 0,3 volta à grelha do NB, para o ótimo ter vizinhos dos dois lados na mesma corrida.
+  grelhas:
+    complement_nb: {clf__alpha: [0.01, 0.03, 0.1, 0.3]}
+    regressao_logistica: {clf__C: [3, 10, 30]}
+    linear_svc: {clf__C: [0.3, 1.0, 3.0]}
+    # Representação alternativa (F5): RL sobre os embeddings e o SVC sobre TF-IDF + embeddings lado a
+    # lado (as duas partes têm norma 1). A grelha da RL vem do ramo main (9 nov), com o pico em C = 100.
+    # 1.ª corrida (22 nov): RL com patamar entre C = 100 e 1000; no SVC com TF-IDF + embeddings, o
+    # melhor (C = 3) ficou no limite de [0,3; 1; 3], e a grelha foi alargada para esse lado.
+    regressao_logistica_embeddings: {clf__C: [1, 3, 10, 30, 100, 300, 1000]}
+    linear_svc_tfidf_embeddings: {clf__C: [1.0, 3.0, 10, 30]}
+  # F1-macro também sem estas escolas (análise de sensibilidade; PLANO.md §8).
+  classes_pequenas: [Escola Superior de Enfermagem, Instituto de Investigação I3Bs]
+  # Melhor combinação de cada modelo na CV (results/classificacao/cv.csv). A RL e o SVC
+  # empatam dentro do desvio-padrão; a ablação e o teste temporal usam o SVC, que treina ~15x mais depressa.
+  escolhidos:
+    linear_svc: {clf__C: 1.0, tfidf__max_df: 1.0}
+    regressao_logistica: {clf__C: 10, tfidf__max_df: 0.5}
+    complement_nb: {clf__alpha: 0.1, tfidf__max_df: 0.25}
+    regressao_logistica_embeddings: {clf__C: 300}                     # patamar entre C = 100 e 1000
+    linear_svc_tfidf_embeddings: {clf__C: 30, rep__tfidf__max_df: 0.5}  # patamar: C = 10 dá o mesmo
+  modelo_analises: linear_svc
+  # Avaliação final no teste (src/classificacao/avaliacao_final.py): corre uma vez, a pedido de um membro.
+  final:
+    n_bootstrap: 1000
+    n_falhas: 40            # do teste, mal classificados pelo modelo principal, para a F9 (o enunciado pede >= 30)
+    n_ensaio: 300           # documentos de um fold do dev que fazem de teste no --ensaio (nunca lê o teste)
+  temporal:
+    ultimo_ano_treino: 2020       # treino 2012–2020, validação 2021–2025
+    repeticoes_aleatorias: 5      # controlo: divisões aleatórias com os mesmos tamanhos
+
+# Tópicos (F7): só no dev (o teste não se abre). Vocabulário: lemas (com a AO90) de nomes, nomes
+# próprios e adjetivos, sem as stopwords do NLTK. As palavras em mais de no_above dos resumos
+# ('estudo', 'resultado', …) fazem o papel das stopwords de domínio e ficam listadas em results/topicos/.
+topicos:
+  classes: [NOUN, PROPN, ADJ]
+  no_below: 10                  # palavra em >= 10 resumos
+  no_above: 0.2                 # e em <= 20% dos resumos
+  k: [10, 15, 20, 25, 30, 40, 50]
+  lda: {passes: 10, iterations: 200, chunksize: 2000}
+  umap: {vizinhos: 15, dimensoes: 5}
+  silhueta_amostra: 5000
+  saida: results/topicos
+  escolha: {modelo: bertopic, k: 15}   # decidido pelo grupo a 23 nov (PLANO.md §8)
+
+# Extração de informação (F8). As amostras sorteiam-se UMA vez, antes de escrever as regras
+# (python -m src.extracao.extract --amostras), e ficam em annotations/ (só os IDs, no git).
+ie:
+  tipos: [ORG, LOC, METODO, AMOSTRA]   # nunca PER
+  n_avaliacao: 100              # reservados: nunca usados para desenvolver as regras; avaliados uma vez
+  n_concordancia: 30            # dos 100, anotados por duas pessoas (concordância entre anotadores)
+  n_desenvolvimento: 40         # para desenvolver e afinar as regras
+  n_prototipo: 2000             # documentos do dev (sem os reservados) para as estatísticas do protótipo
+  anotacoes: annotations

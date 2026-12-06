@@ -1,0 +1,16 @@
+{
+  "documentos": 2000,
+  "nota": "dev sem os 100 reservados; versão 2 das regras",
+  "entidades": {
+    "ORG": 1843,
+    "LOC": 2972,
+    "METODO": 2644,
+    "AMOSTRA": 459
+  },
+  "%_documentos_com_pelo_menos_uma": {
+    "ORG": 40.6,
+    "LOC": 52.2,
+    "METODO": 55.6,
+    "AMOSTRA": 15.4
+  }
+}

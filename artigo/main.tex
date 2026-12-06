@@ -1,0 +1,554 @@
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{xspace}
+\usepackage{hyperref}
+\usepackage{url}
+
+\IfFileExists{results/tabelas/numeros.tex}{\newcommand{\res}{results}}{\newcommand{\res}{../results}}
+\input{\res/tabelas/numeros.tex}
+\xspaceaddexceptions{\%}
+\renewcommand{\keywordname}{{\bfseries Palavras-chave:}}
+\renewcommand{\andname}{e}
+\providecommand{\lastandname}{}
+\renewcommand{\lastandname}{\unskip\ e}
+\newcommand{\todo}[1]{\textcolor{red}{[\textbf{TODO:} #1]}}
+
+\begin{document}
+
+\title{Mapear a investigação de mestrado e doutoramento da Universidade do Minho:
+classificação, tópicos e extração de informação em resumos de teses}
+\titlerunning{Text mining da produção científica da UMinho}
+
+\author{António Mussolovela \and Gonçalo Corais \and Diogo Cardoso \and Nuno Soares}
+\institute{Departamento de Informática, Universidade do Minho,\\
+Campus de Gualtar, 4710-057 Braga, Portugal\\
+\email{\{pg62360,pg62404,pg65404,pg64177\}@alunos.uminho.pt}}
+
+\maketitle
+
+% -------------------------------------------------------------------------------------
+\begin{abstract}
+A Reitoria de uma universidade quer saber o que investigam os seus mestrandos e doutorandos, sem ter de ler milhares de resumos. Para responder, construímos um pipeline de \emph{text mining} sobre \nCorpus resumos em português de teses e dissertações da Universidade do Minho, depositados no RepositóriUM entre 2012 e 2025. O pipeline cumpre três tarefas: classificar a escola a partir do resumo, encontrar os tópicos e a sua evolução e extrair entidades (organizações, locais, métodos e amostras). O conjunto de teste foi separado antes de qualquer modelo e usado uma única vez. Na classificação, um LinearSVC sobre TF-IDF atinge um F1-macro de \fTesteSVC \icTesteSVC no teste, contra \fTesteMaj da baseline maioritária. Os embeddings de frases multilingues ficam abaixo (\fTesteRLEmb) e não acrescentam nada quando juntos ao TF-IDF. A maior parte dos erros lidos corresponde a trabalhos interdisciplinares. Um BERTopic com \kTopicos tópicos tem coerência C\_V de \cvFinal. Depois da correção para comparações múltiplas, apenas um tópico, o dos materiais, tem tendência significativa: o seu peso desce de \tZeroInicio\% para \tZeroFim\% dos resumos. A extração de informação por regras e NER tem F1 exato de \ieExTot em 100 documentos anotados, abaixo da concordância entre anotadores (\concEx). Concluímos que a classificação automática é utilizável desde que haja revisão humana nas áreas de fronteira e retreino
+periódico. Concluímos ainda que a composição temática é estável e que a extração de entidades ainda não permite construir um mapa de colaborações sem revisão.
+\keywords{text mining \and classificação de texto \and modelação de tópicos \and extração de
+informação \and português europeu}
+\end{abstract}
+
+% -------------------------------------------------------------------------------------
+\section{Introdução}
+
+Uma universidade produz todos os anos milhares de dissertações de mestrado e teses de
+doutoramento. Na Universidade do Minho (UMinho), os resumos ficam em acesso aberto no
+repositório institucional, o RepositóriUM, mas lê-los um a um para perceber o que se investiga, em
+que áreas e como isso muda ao longo do tempo não é viável. Neste trabalho assumimos o papel de uma
+equipa de ciência de dados contratada pela Reitoria para responder a essa necessidade.
+
+\textbf{Pergunta de investigação.} \emph{Que temas estruturam a investigação de mestrado e
+doutoramento na UMinho, como evoluiu o seu peso entre 2012 e 2025, e é possível atribuir
+automaticamente a escola de uma dissertação a partir do seu resumo?}
+
+Antes de olhar para os dados de teste, definimos como saberíamos se a pergunta foi respondida:
+(i) na classificação, exigimos um F1-macro no teste de pelo menos 0,75, com o intervalo de confiança acima do da baseline e sem sobreposição; (ii) nos tópicos, exigimos um número de tópicos justificado por coerência, silhueta e inspeção, rótulos concordantes entre dois membros e pelo menos três tópicos com tendência significativa; (iii) na extração de informação, exigimos F1 de pelo menos 0,70 por tipo de entidade em 100 documentos anotados; (iv) pelo menos três conclusões acionáveis para a Reitoria. Na Secção~\ref{sec:discussao} dizemos quais destes critérios se cumpriram e quais não.
+
+\textbf{Contribuições.} (1) Um corpus de \nCorpus resumos de \nEscolas unidades orgânicas, com as
+menções à escola e ao curso removidas para evitar fugas do rótulo, e a sua caracterização;
+(2) uma comparação, com o teste usado uma só vez, de cinco classificadores e duas representações,
+com intervalos de confiança, ablação e um teste temporal; (3) um mapa de \kTopicos tópicos e da sua
+evolução, com e sem relatórios de estágio; (4) um extrator de entidades avaliado em 100 documentos
+anotados com concordância entre anotadores; (5) a análise de falhas, do custo computacional e das
+implicações éticas e legais. O código e as instruções para reproduzir a tabela principal com um
+único comando estão em \url{https://github.com/NunoSoares5/TM-GRUPO1--OPCAO7}.
+
+% -------------------------------------------------------------------------------------
+\section{Trabalho relacionado}
+
+\subsection{Classificação da área científica a partir de resumos}
+Kowsari et al.~\cite{kowsari2017hdltex} classificam resumos do Web of Science em áreas e subáreas, com redes profundas empilhadas (uma por nível da hierarquia) e comparam-nas com SVM e Naive Bayes. A tarefa é a mesma que a nossa, mas em inglês e sobre artigos de revista e a hierarquia de áreas
+contrasta com a nossa classificação plana por escola. Rao et al.~\cite{rao2023hierarchical} levam
+a mesma ideia a três níveis, com milhares de experiências com CNN, RNN e Transformers. No entanto, a escala e a língua tornam os números pouco comparáveis com os nossos. Além disso, a versão publicada mudou o título de «Web of Science» para «MAG», o que mostra como a origem dos dados condiciona o que se pode afirmar. Ao permitirem várias áreas por documento, estes trabalhos tocam no problema que encontrámos na análise de falhas: trabalhos interdisciplinares que uma etiqueta única não descreve. Paixão \cite{paixao2025textual} classifica teses e dissertações em português do Brasil com \emph{bag-of-words}. A tarefa (mestrado contra doutoramento) e o âmbito (um programa) são mais estreitos, mas o trabalho confirma que representações simples funcionam bem em texto académico, como acontece aqui.
+
+\subsection{Tópicos na produção científica e a sua evolução}
+Griffiths e Steyvers~\cite{griffiths2004finding} aplicam o LDA~\cite{blei2003lda} a resumos da
+PNAS, comparam os tópicos com as categorias dos autores e identificam temas «quentes» e «frios».
+É o desenho mais próximo do nosso, embora use um só modelo e uma só revista. O seu critério de
+tendência é descritivo, enquanto nós usamos um teste de Mann-Kendall com correção para comparações
+múltiplas. Os modelos de tópicos dinâmicos de Blei e Lafferty~\cite{blei2006dynamic} deixam o
+vocabulário de cada tópico mudar no tempo. Não os usámos porque 14 anos é um período curto e
+porque são mais caros. A consequência é que os nossos tópicos têm vocabulário fixo. Hall et
+al.~\cite{hall2008studying} seguem, como nós, a proporção de cada tópico por ano depois de ajustar
+o modelo, e discutem os limites de ler tópicos como «ideias». Talley et al.~\cite{talley2011nih}
+partilham o nosso cenário: uma instituição que quer ver o seu próprio portefólio sem ler os
+documentos. Fanton et al.~\cite{fanton2024philosophical} são os mais próximos nos dados: resumos de
+teses em português ao longo de 30 anos, com modelos de tópicos estruturais que incluem o ano no
+próprio modelo, mas numa só área e sem tarefa supervisionada. Liu e Wan~\cite{liu2024unveiling}
+aplicam um pipeline quase igual ao nosso (BERTopic~\cite{grootendorst2022bertopic}) a resumos
+científicos, e preferem-no ao LDA só pela coerência, uma medida com limites conhecidos
+\cite{roder2015exploring}. Por isso, nós combinámos a coerência com a silhueta e com a leitura dos
+tópicos.
+
+\subsection{Representações e dados em português}
+Usamos embeddings de frases~\cite{reimers2019sbert} de um modelo multilingue obtido por destilação
+de conhecimento~\cite{reimers2020multilingual}. Há modelos específicos para o português, como o
+BERTimbau~\cite{souza2020bertimbau}, treinado em português do Brasil, e o Albertina \cite{rodrigues2023albertina}, que tem uma variante para o português europeu. Afiná-los ficou fora do âmbito pelo custo em CPU. Para o português, o stemmer RSLP~\cite{orengo2001stemming} é a
+referência clássica de redução de palavras. O corpus paralelo de resumos de teses da CAPES
+\cite{soares2018parallel} mostra que os resumos em duas línguas são comuns, um problema que
+resolvemos com deteção automática de língua. Para comparar modelos, seguimos a recomendação de usar
+testes e intervalos adequados~\cite{dror2018hitchhiker}. Nas pesquisas feitas, não encontrámos
+trabalhos que classifiquem a escola de teses em português europeu a partir do resumo, nem que
+acompanhem os tópicos da produção de uma universidade portuguesa.
+
+% -------------------------------------------------------------------------------------
+\section{Dados}\label{sec:dados}
+
+\subsection{Origem, recolha e licença}
+Os registos foram recolhidos do RepositóriUM pelo protocolo OAI-PMH, no formato \texttt{dim}. A recolha usou pausas entre pedidos e cache local, e verificou-se que o número de registos únicos coincide com o anunciado pelo servidor. Foram recolhidos \nRecolhidos registos. A lista dos identificadores recolhidos fica no repositório, para que a recolha seja reproduzível. Os documentos estão em acesso aberto, mas \pctSemLicenca\% não indicam licença. Os restantes usam licenças Creative Commons. O trabalho apoia-se na exceção de prospeção de textos e dados para investigação científica
+(Secção~\ref{sec:etica}).
+
+\subsection{Seleção e estatísticas descritivas}
+Do total recolhido, \nComResumoPt registos têm resumo em português, \nResumoMin têm pelo menos 50
+palavras, \nAcessoAberto estão em acesso aberto e \nPeriodo entre 2012 e 2025 (antes de 2012 há poucos documentos, e 2026 está incompleto). Após a aplicação destes filtros ficam \nCorpus documentos com escola atribuída: \nMestrado dissertações de mestrado e \nDoutoramento teses de doutoramento, de \nEscolas unidades. Verificou-se ainda que o atributo de língua dos resumos não é fiável, porque os resumos em inglês também vêm marcados como português. Por isso a língua foi detetada automaticamente.
+
+As classes são muito desequilibradas. A Escola de Engenharia tem \pctEngenharia\% dos documentos,
+a Escola Superior de Enfermagem \pctEnfermagem\% (\nEnfermagem) e o Instituto de Investigação I3Bs
+\pctIIIBs\% (\nIIIBs). O I3Bs é um instituto de investigação, não uma escola de ensino. De qualquer modo, mantivemo-lo e reportamos o F1-macro também sem as duas classes mais pequenas. O número de documentos por ano passa de \nAnoInicio em 2012 para um máximo de \nAnoMax em \anoMax (Fig.~\ref{fig:dados}). A mediana do comprimento dos resumos vai de \medianaPalavrasMin palavras (Psicologia) a \medianaPalavrasMax (Medicina). Os relatórios de estágio entram no corpus e ficam como variável de análise, porque se concentram em poucas escolas e o seu peso cresce ao longo do tempo.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\textwidth]{\res/caracterizacao/docs_por_ano.pdf}\hfill
+\includegraphics[width=0.48\textwidth]{\res/caracterizacao/zipf.pdf}
+\caption{Documentos por ano (esquerda) e lei de Zipf no corpus selecionado (direita).}
+\label{fig:dados}
+\end{figure}
+
+O vocabulário segue de perto a lei de Zipf. Nos \zipfTokens tokens do corpus há \zipfVocabulario
+formas diferentes, e a frequência de cada uma cai com a sua ordem segundo uma lei de potência, com
+declive \zipfDeclive em escala log-log ($R^2$~=~\zipfRquad), um pouco mais íngreme do que o valor
+clássico de $-1$. Das formas diferentes, \zipfPctHapax\% aparecem uma única vez. As 20
+palavras mais frequentes são todas palavras funcionais («de», «a», «e», «o»…), o que justifica
+remover as stopwords. O sinal que distingue as escolas está, pelo contrário, na cauda longa de
+termos técnicos raros.
+
+O corpus tem também algumas dificuldades que condicionaram o pré-pro\-ces\-sa\-men\-to. A primeira é a ortografia: em 2012, \pctPreAOinicio\% dos resumos ainda usavam a grafia anterior ao Acordo
+Ortográfico de 1990, contra apenas \pctPreAOfim\% em 2025. Sem normalização, a análise temporal
+encontraria um «tópico» que é só ortografia. A segunda é a variante do português: contando marcadores que não dependem do acordo («económico» ou «econômico», «está a fazer» ou «está fazendo»), estimamos que entre \pctBRmin\% e \pctBRmax\% dos resumos estejam em português do Brasil, proporção que sobe para \pctBRdoutMin\%--\pctBRdoutMax\% nos doutoramentos. A terceira, mais séria para a classificação, são as fugas do rótulo, já que \nMencoes resumos nomeavam a escola, o departamento ou o curso («Dissertação de mestrado em\ldots»). Essas menções foram removidas do resumo, do título e das palavras-chave. Por fim, quanto ao ruído, não encontrámos caracteres mal codificados, mas \nHifen resumos têm uma possível palavra partida por hífen de fim de linha, e \nSoIngles registos só têm resumo em inglês. Há ainda \nGruposDuplicados pares de resumos quase iguais (cosseno $\geq 0{,}9$), que mantivemos sempre do mesmo lado da divisão entre desenvolvimento e teste.
+
+\subsection{Anotação manual}\label{sec:anotacao}
+Para a extração de informação, definimos quatro tipos de entidade: organizações (ORG), locais
+(LOC), métodos de investigação (METODO) e amostras (AMOSTRA, por exemplo «48 enfermeiros»). Não se
+extraem pessoas. Sortearam-se do conjunto de desenvolvimento 40 documentos para escrever as regras
+e 100 reservados para a avaliação, dos quais 30 foram anotados por dois membros. O guia de
+anotação foi escrito antes da anotação e refinado com os 40, que levaram a cinco regras novas. Depois disso o guia foi congelado. Um anotador (A) anotou os 40 e os 100. Na prática, a maior parte dos 100 foi anotada em paralelo com os 40, ainda antes de o guia congelar, e foi depois revista pelo mesmo anotador com o guia congelado, antes da entrega. Não guardámos a versão anterior à revisão, pelo que não sabemos quantas etiquetas mudaram. As regras do extrator, essas, foram afinadas só nos 40 e congeladas antes de o padrão-ouro estar concluído. Um segundo anotador (B) anotou os 30 da concordância, sem ver a anotação de A. As discordâncias nos 30 foram resolvidas pelo grupo, caso a caso, e o resultado forma o padrão-ouro: \nOuro entidades em
+100 documentos. A concordância de B face a A, com correspondência exata, tem F1 de \concEx
+\concICEx (\concPar com correspondência parcial). A concordância é mais alta nas organizações (\concORG) e mais baixa nos métodos (\concMET), cujas fronteiras são mais difíceis de definir. Os outros 70 documentos têm um só anotador.
+
+Os rótulos dos tópicos foram atribuídos por dois membros de forma independente. Concordaram em
+\nRotSim dos 15, em parte em \nRotParcial e discordaram em \nRotNao (\pctRotEstrita\% de concordância estrita, \pctRotParcial\% contando as parciais). Os rótulos finais foram decididos por consenso.
+
+% -------------------------------------------------------------------------------------
+\section{Metodologia}
+
+\subsection{Pré-processamento}
+O texto é normalizado (Unicode NFC) e as palavras partidas por hífen de fim de linha são juntas
+ou repostas com o léxico do spaCy (\texttt{pt\_core\_news\_lg}). As grafias anteriores ao acordo
+ortográfico são convertidas por uma lista fixa de \nParesAO pares, construída no desenvolvimento
+(«objectivo» passa a «objetivo»), que altera \pctResumosAO\% dos resumos. Ficam de fora,
+revistas à mão, as consoantes que se leem no português europeu («contacto», «facto»). A tokenização
+do spaCy, em minúsculas e só com palavras de pelo menos duas letras, reduz o vocabulário de
+\vocBruto para \vocTokens formas ($-$\pctVocTokens\%). Mantêm-se os compostos («bem-estar») e
+separam-se os clíticos («pretende-se»). Removem-se as \nStopwords stopwords do NLTK, também quando
+aparecem contraídas («deste», «neste»). Depois, o stemming RSLP reduz o vocabulário em
+\pctVocStem\% (\vocStem formas) e a lematização do spaCy em \pctVocLema\% (\vocLema). Escolhemos os
+lemas, que são legíveis nos tópicos, e medimos a diferença na ablação. As stopwords de domínio
+(«estudo», «resultado»…) não são uma lista fixa, mas sim o parâmetro \texttt{max\_df} do vectorizer, afinado dentro da validação cruzada.
+
+\subsection{Representações}
+\textbf{TF-IDF} sobre unigramas e bigramas de lemas, com TF sublinear e frequência documental
+mínima de 2 (\nColunasTfidf colunas no desenvolvimento). Foi sempre ajustado dentro do
+\texttt{Pipeline}, só no fold de treino. \textbf{Embeddings de frases} com o modelo
+\texttt{paraphrase-multilingual-MiniLM-L12-v2} (\dimEmb dimensões), sem afinação. O modelo só lê
+128 tokens, e a mediana dos resumos é de \tokensMediana. Por isso cada resumo é dividido em blocos de
+frases (\blocosPorDoc por resumo) e o vetor final é a média dos vetores de blocos, pesada pelo número de tokens de cada
+um. Como verificação, o vizinho mais próximo de um resumo é da mesma escola em \vizTfidf\% dos
+casos com o TF-IDF e \vizEmb\% com os embeddings (\vizAcaso\% ao acaso).
+
+\subsection{Classificação}
+Comparamos duas baselines (classe maioritária e aleatória estratificada) com cinco modelos: o Complement Naive
+Bayes, a Regressão Logística e o LinearSVC sobre TF-IDF, a Regressão Logística sobre os
+embeddings, e o LinearSVC sobre a concatenação das duas representações. Os atributos proibidos
+(campos de metadados com a escola, o curso, os orientadores ou a coleção de origem) nunca entram
+no modelo, só o texto do resumo.
+
+\subsection{Modelação de tópicos}
+O vocabulário usado nos tópicos é formado pelos lemas de nomes, nomes próprios e adjetivos, com a normalização
+ortográfica e sem stopwords. As palavras presentes em mais de 20\% dos resumos funcionam como
+stopwords de domínio. Comparamos o LDA~\cite{blei2003lda} com um BERTopic \cite{grootendorst2022bertopic} em que os embeddings são reduzidos com UMAP (5 dimensões) e
+agrupados com KMeans, sendo cada grupo descrito por c-TF-IDF. A proporção de cada tópico por ano é
+normalizada pelo número de documentos desse ano, e a tendência é testada com Mann-Kendall, com
+correção de Benjamini-Hochberg (FDR) para os 15 testes, com e sem os relatórios de estágio.
+
+\subsection{Extração de informação}
+ORG e LOC vêm do reconhecimento de entidades do spaCy. Aplicam-se filtros (áreas de estudo, programas,
+instrumentos, gentílicos e siglas desconhecidas) e uma regra que passa a ORG os «locais» que
+começam por um nome de instituição. METODO usa um dicionário, siglas de técnicas, sufixos
+(-metria, -scopia) e cabeças com modificador («ensaio monotónico»). AMOSTRA usa expressões
+regulares, também com números por extenso. As regras foram afinadas só nos 40 documentos de
+desenvolvimento e congeladas antes de correr nos 100 reservados.
+
+\subsection{Alternativas postas de lado}
+O \emph{fine-tuning} de um Transformer (BERTimbau ou Albertina) foi posto de lado pelo custo em CPU
+na máquina de referência (4 núcleos, 7 GB, sem GPU) e porque, com mais de quinze mil exemplos
+rotulados, o ganho esperado sobre o TF-IDF é pequeno. Os modelos de tópicos dinâmicos foram postos
+de lado pelo custo e pelo período curto. A comparação com um modelo de linguagem em
+\emph{zero-shot} ficou para trabalho futuro.
+
+% -------------------------------------------------------------------------------------
+\section{Configuração experimental}
+Antes de treinar qualquer modelo, dividimos os dados em desenvolvimento (\nDev documentos) e teste
+(\nTeste). A divisão foi estratificada por escola, de modo que todas ficassem com 20\% no teste, e mantendo os
+grupos de quase-duplicados sempre do mesmo lado. O teste foi usado uma única vez, a \dataTeste
+(commit \texttt{\commitTeste}). Todas as escolhas anteriores, do pré-processamento aos modelos, aos
+hiperparâmetros, ao número de tópicos e às regras da extração, foram feitas só com o desenvolvimento. Pela mesma razão, os tópicos foram ajustados e interpretados só no
+desenvolvimento, e a extração de informação foi avaliada em 100 documentos reservados desse
+conjunto, anotados antes de o extrator ter corrido sobre eles.
+
+Dentro do desenvolvimento usámos validação cruzada com cinco folds, também estratificados por escola e por grupos. Os hiperparâmetros (\texttt{max\_df}, o $\alpha$ do Naive Bayes e o $C$ dos modelos lineares) foram escolhidos por grelha nesses mesmos folds, pelo que os valores da validação cruzada devem ser lidos como otimistas. Os valores escolhidos foram \hpSVC no LinearSVC (com \texttt{max\_df}~=~1 não se removem stopwords de domínio), \hpRL na Regressão Logística, \hpNB no Complement NB, \hpRLEmb na Regressão Logística sobre embeddings e \hpSVCEmb no LinearSVC sobre as duas representações. Os modelos finais foram depois treinados com estes valores nos \nTreino documentos do desenvolvimento e avaliados no teste.
+
+Dado o desequilíbrio entre escolas, a métrica principal é o F1-macro, que dá o mesmo peso a todas;
+reportamos também o F1 por escola, a matriz de confusão e a accuracy. No teste, cada valor vem
+acompanhado de um intervalo de confiança a 95\% por bootstrap (\nBootstrap reamostragens, com semente fixa), e as comparações entre modelos usam bootstrap emparelhado. Na extração de informação
+medimos a precisão, a revocação e o F1 por tipo de entidade, com dois critérios: correspondência
+exata, em que as fronteiras e o tipo têm de coincidir, e parcial, em que basta haver sobreposição com o mesmo tipo. As sementes, as grelhas e os hiperparâmetros estão todos num único ficheiro de
+configuração.
+
+% -------------------------------------------------------------------------------------
+\section{Resultados}
+
+\subsection{Classificação face à baseline}
+Na validação cruzada, o LinearSVC (\fCVSVC) e a Regressão Logística (\fCVRL) sobre TF-IDF ficam
+empatados dentro do desvio-padrão, à frente do Complement NB (\fCVNB), do LinearSVC com as duas
+representações (\fCVSVCEmb) e da Regressão Logística sobre embeddings (\fCVRLEmb); as baselines
+ficam em \fCVMaj e \fCVEstr. Escolhemos o LinearSVC como modelo principal, por treinar muito mais
+depressa e com menos memória do que a Regressão Logística (Tabela~\ref{tab:custo}).
+
+No teste (Tabela~\ref{tab:principal}), o LinearSVC tem F1-macro \fTesteSVC \icTesteSVC e accuracy
+\accTesteSVC, contra \fTesteMaj \icTesteMaj da baseline maioritária: os intervalos estão longe de
+se sobrepor. Em todos os modelos, o valor do teste fica dentro de cerca de um desvio-padrão da
+validação cruzada, e a ordem mantém-se. Na comparação emparelhada, o LinearSVC empata com a
+Regressão Logística (\difSVCRL) e com o LinearSVC sobre TF-IDF e embeddings (\difSVCSVCEmb), e
+supera o Complement NB (\difSVCNB) e a Regressão Logística sobre embeddings (\difSVCRLEmb). Os embeddings sozinhos ficam bem abaixo do TF-IDF, e juntá-los não ajuda. A nossa hipótese é que
+o sinal está no vocabulário técnico de cada área, que um modelo treinado para reconhecer paráfrases
+não distingue tão bem.
+
+\begin{table}[t]
+\centering
+\caption{Classificação da escola no conjunto de teste (\nTeste documentos), com o IC95\% do
+F1-macro por bootstrap. «Só teses» e «Só relatórios» são o F1-macro nesses subconjuntos.}
+\label{tab:principal}
+\resizebox{\textwidth}{!}{\input{\res/teste/tabela_principal.tex}}
+\end{table}
+
+O F1 por escola (Fig.~\ref{fig:classificacao}) vai de \fEscolaMin na \escolaMin a \fEscolaMax na
+\escolaMax. O I3Bs tem \fIIIBs, com só \nIIIBsTeste documentos no teste: o intervalo mostra que não
+se pode concluir nada sobre ele. Sem as duas classes mais pequenas, o F1-macro é \fTesteSVCsemPequenas. A confusão mais frequente é entre Ciências e Engenharia. \nMesmoAutor
+documentos do teste têm um autor com outro documento no desenvolvimento (por exemplo, mestrado e
+doutoramento); sem eles, o F1-macro é \fSemMesmoAutor, pelo que não inflacionam o resultado. Como
+a comparação usa o nome normalizado, as variantes do mesmo nome (com ou sem o nome do meio) escapam, e este número é um limite inferior.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\textwidth]{\res/figuras/confusao_linear_svc.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{\res/figuras/f1_por_escola.pdf}
+\caption{LinearSVC no teste: matriz de confusão normalizada (esquerda) e F1 por escola com
+IC95\% (direita).}
+\label{fig:classificacao}
+\end{figure}
+
+\subsection{Ablação e teste temporal}
+A ablação (Tabela~\ref{tab:ablacao}) muda uma decisão de cada vez, com os mesmos folds e
+hiperparâmetros. A normalização ortográfica (\ablAO), o stemming em vez dos lemas (\ablStem), os
+bigramas e as palavras-chave quase não mudam o resultado. Acrescentar o título ajuda pouco mas de
+forma consistente (\ablTitulo, acima em \ablTituloFolds dos 5 folds). Sem redução de palavras
+(\ablTokens) ou sem stopwords (\ablStopwords) o resultado desce, mas com grande variação entre
+folds. \textbf{Não remover as menções à escola e ao curso não muda o resultado} (\ablMencoes): a
+fuga existia, mas os nomes dos cursos repetem palavras que já estão no conteúdo, por isso o valor
+obtido não está inflacionado por ela. Treinar só com teses, sem os relatórios de estágio, piora
+o resultado nas teses (\ablTeses, abaixo nos 5 folds): os relatórios ajudam o treino.
+
+\begin{table}[t]
+\centering
+\caption{Ablação no desenvolvimento (LinearSVC, 5 folds; $\Delta$ emparelhado face ao modelo
+completo).}
+\label{tab:ablacao}
+\resizebox{\textwidth}{!}{\input{\res/tabelas/ablacao.tex}}
+\end{table}
+
+O teste temporal mostra, por outro lado, que o modelo envelhece. Quando é treinado com os
+documentos de 2012--2020 e validado nos de 2021--2025, o F1-macro fica em \fTemporal, abaixo dos
+\fAleatoria obtidos em cinco divisões aleatórias com os mesmos tamanhos (a pior delas deu
+\fAleatoriaMin). A Escola de Medicina é a que mais perde (\perdaMedicina). Não muda só o vocabulário, mas também a composição do repositório: o peso da Escola de Economia, Gestão e Ciência Política passa de \pctEcoTreino\% para \pctEcoVal\%.
+
+\subsection{Tópicos}
+Para $k$ entre \kMin e \kMax (Fig.~\ref{fig:selecao_k}), o BERTopic tem coerência C\_V acima do
+LDA em todos os $k$ (\cvBTmin--\cvBTmax contra \cvLDAmin--\cvLDAmax), e nos dois modelos o máximo é
+em $k$~=~\kMaxCV. A silhueta é baixa em todos os $k$ (\silMin--\silMax). A leitura das palavras
+confirmou a escolha: com $k = 15$, o LDA tem dois tópicos que não são temas (o tipo de documento e
+vocabulário estatístico), e o BERTopic com $k = 20$ tem um tópico sem tema claro. Escolhemos o
+BERTopic com $k$~=~\kTopicos.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{\res/figuras/selecao_k.pdf}
+\caption{Escolha do número de tópicos: coerência (C\_V e NPMI) e silhueta por $k$, no
+desenvolvimento.}
+\label{fig:selecao_k}
+\end{figure}
+
+A silhueta baixa merece uma explicação. No modelo final, medida nos embeddings originais com a
+distância de cosseno, é de \silFinal, e \silNeg\% dos documentos ficam, em média, mais perto de outro tópico do que do seu. Parte da razão está nos próprios embeddings: dois resumos quaisquer têm, em média, uma similaridade de cosseno de \cosMedio, ou seja, ocupam uma região estreita do espaço onde as distâncias pouco discriminam. No espaço do UMAP, onde o KMeans fez os grupos, a silhueta sobe para \silUMAP, mas esse valor é otimista e só serve de comparação. Tópico a tópico, a silhueta vai de \silTopMax a \silTopMin, o que separa os temas nítidos dos que têm fronteiras difusas. Por isso, tratamos os tópicos como temas dominantes e não como categorias exclusivas.
+
+Os \kTopicos tópicos (Tabela~\ref{tab:topicos}) têm entre \nTopicoMin e \nTopicoMax documentos e
+coerência média \cvFinal. A concordância com as escolas é parcial (NMI \nmiFinal, ARI \ariFinal):
+os tópicos seguem as escolas em parte, mas há temas transversais, como a gestão ou a sustentabilidade, que atravessam várias. Dois tópicos (T4 e T14) misturam o tema com o tipo de
+documento, por incluírem «estágio» entre as palavras principais.
+
+Para a Reitoria, os documentos mais próximos do centro de cada tópico dizem mais do que as
+palavras. No T7 (saúde e cuidados clínicos), os três mais representativos não são de medicina, mas
+de engenharia aplicada à saúde: um software para sessões de reabilitação com um andarilho robótico,
+o estudo da marcha na doença de Parkinson com realidade mista e o apoio à decisão em cuidados
+intensivos. O tema da saúde atravessa, portanto, as escolas, e um mapa feito só pela escola de
+origem esconderia esta investigação. No T9 (melhoria de processos e produção), os documentos
+centrais são projetos feitos em empresas, como a implementação de um sistema MES, a aplicação de
+técnicas Lean num armazém ou a melhoria de processos numa empresa têxtil, o que retrata uma parte
+importante dos mestrados como trabalho aplicado no tecido empresarial. O T6 (arquitetura,
+território e património) está ancorado na região, com estudos sobre a construção vernacular do
+Entre-Douro-e-Minho ou um bairro social concreto. Já no T4 (ensino da música e prática pedagógica
+em estágio), um dos três documentos mais representativos é sobre competências de leitura no
+ensino secundário, não sobre música: confirma que este tópico junta o tema com o tipo de documento
+(relatórios de estágio em ensino) e que o seu peso deve ser lido com cuidado.
+
+\begin{table}[t]
+\centering
+\caption{Os \kTopicos tópicos do BERTopic no desenvolvimento, com os rótulos decididos pelo grupo.}
+\label{tab:topicos}
+\resizebox{\textwidth}{!}{\input{\res/tabelas/topicos.tex}}
+\end{table}
+
+Quanto à evolução no tempo (Fig.~\ref{fig:tendencias}), depois da correção FDR só o tópico T0
+(materiais e comportamento estrutural) tem uma tendência significativa: desce de \tZeroInicio\% para \tZeroFim\% dos resumos ($q$~=~\tZeroQ). Mesmo este resultado depende dos relatórios de estágio, já que sem eles nenhum tópico passa o teste (o T0 fica com $q$~=~\tZeroQsemRel). Sem correção, há $p < 0{,}05$ em \nTendP tópicos com todos os documentos e em \nTendPsemRel sem os relatórios, mas os dois conjuntos não coincidem (só o T0 aparece em ambos), sinal de que estas tendências não são estáveis. Em resumo, a composição temática manteve-se estável no período, com a exceção da descida dos materiais.
+
+\begin{figure}[!p]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{\res/figuras/tendencias_topicos.pdf}
+\caption{Proporção de cada tópico por ano, com e sem relatórios de estágio. Um asterisco marca
+$p < 0{,}05$ e dois marcam $q < 0{,}05$ com a correção FDR.}
+\label{fig:tendencias}
+\end{figure}
+
+\subsection{Extração de informação}
+Nos 100 documentos reservados (Tabela~\ref{tab:ie}), o F1 com correspondência exata é \ieExTot
+\ieICEx, e \ieParTot \ieICPar com correspondência parcial. Por tipo, vai de \ieExORG nas
+organizações a \ieExAMO nas amostras. Nos 40 documentos de desenvolvimento, onde as regras foram
+afinadas, o F1 exato tinha passado de \ieDevVumEx (primeira versão) para \ieDevEx: a descida nos
+reservados é o sobreajuste esperado de regras escritas à mão. A maior parte da descida está na
+precisão (de \ieDevPrec para \iePrecTot). Nos locais, o extrator prevê \ieLOCprev entidades para
+\ieLOCouro no padrão-ouro: a revocação é alta (\ieRecLOC) e a precisão baixa (\iePrecLOC), porque o
+reconhecedor do spaCy marca como local nomes que o guia não considera locais. Em todos os tipos, o
+extrator fica abaixo da concordância entre anotadores (\concEx). Num protótipo em 2\,000 resumos do
+desenvolvimento, há pelo menos uma organização em \protoORG\% dos resumos, um local em \protoLOC\%,
+um método em \protoMET\% e uma amostra em \protoAMO\%.
+
+\begin{table}[t]
+\centering
+\caption{Extração de informação nos 100 documentos reservados (P, R e F1 com IC95\%), com a
+concordância entre anotadores (B face a A, nos 30 em duplicado) ao lado.}
+\label{tab:ie}
+\resizebox{\textwidth}{!}{\input{\res/tabelas/ie.tex}}
+\end{table}
+
+% -------------------------------------------------------------------------------------
+\section{Discussão}\label{sec:discussao}
+
+\subsection{Análise de falhas}
+Lemos \nFalhasLidas dos \nErrosSVC erros do LinearSVC no teste, sorteados com a semente fixa, e
+agrupámo-los em categorias (Tabela~\ref{tab:falhas}).
+
+\begin{itemize}
+\item \textbf{Interdisciplinaridade} (\nFalhasInter casos, \pctFalhasInter\%): o tema pertence
+legitimamente às duas escolas, como a química de bioprocessos entre Engenharia e Ciências ou a
+psicologia da educação entre Psicologia e Educação. No caso~1 (Engenharia, previsto como
+Ciências): «o principal objetivo desta tese foi a recuperação de compostos bioativos de folhas de
+\emph{L.~tridentata} e avaliação dos potenciais benefícios desses compostos e extratos para a
+saúde humana».
+\item \textbf{Tema típico da escola prevista} (\nFalhasTema): o tema é claramente da escola
+prevista, apesar do rótulo, como um trabalho sobre teatro e representação, do Instituto de
+Ciências Sociais, escrito com o vocabulário das artes e letras: «buscando mostrar a pertinência
+da obra para o conhecimento das relações entre teatro e sociedade» (caso~6).
+\item \textbf{Vocabulário técnico partilhado} (\nFalhasVocab): termos de método ou de área comuns
+às duas escolas (estatística, programação, aprendizagem automática, terminologia biomédica)
+puxam para a escola onde são mais frequentes. No caso~11 (Ciências, previsto como Engenharia):
+«desenvolve-se e discute-se formalismo de metagramáticas para geração de exercícios, [\ldots]
+algoritmos de comparação de gramáticas independentes de contexto».
+\item \textbf{Relatório de estágio ou projeto} (\nFalhasRelat): o género do documento e o
+vocabulário da prática profissional dominam o tema. No caso~22, um relatório de estágio em
+sociologia previsto como Economia e Gestão: «Esse modelo tripartido tem práticas de gestão de
+recursos humanos singulares».
+\item \textbf{Resumo curto ou genérico} (\nFalhasCurto) e \textbf{unidade transversal}
+(\nFalhasIIIBs, o I3Bs, sem perfil temático próprio). No caso~5, de Engenharia, a linguagem é de
+impacto social e quase sem termos técnicos («irá representar uma mudança significativa no modo
+como pensamos sobre a disseminação de informação em espaços públicos»), e o modelo previu
+Ciências Sociais; no caso~33, do I3Bs, o tema é de biomateriais, típico de Engenharia («a
+engenharia de tecidos tem-se focado em novos procedimentos terapêuticos e materiais»).
+\end{itemize}
+A maioria dos erros não é um erro de leitura do modelo, mas um limite do rótulo: uma única escola
+por documento não descreve bem os trabalhos de fronteira.
+
+\begin{table}[!htb]
+\centering
+\caption{Categorias de falha em \nFalhasLidas erros do LinearSVC no teste, sorteados entre os
+\nErrosSVC erros.}
+\label{tab:falhas}
+\resizebox{\textwidth}{!}{\input{\res/falhas/categorias.tex}}
+\end{table}
+
+\subsection{Resposta à pergunta da Reitoria}
+Começamos pelos critérios que definimos à partida. A classificação cumpre-os (F1-macro
+\fTesteSVC, acima de 0,75, com o intervalo separado do da baseline). Nos tópicos, o número foi justificado por coerência, silhueta e inspeção, mas os rótulos não foram todos concordantes (\pctRotEstrita\% de concordância estrita), e o critério de três tendências significativas só se cumpre sem correção (\nTendP tópicos); com a correção FDR, que é a análise que tínhamos planeado, há \nTendFDR. O critério não indicava a correção, e reportamos as duas contagens. A extração de informação não cumpre a meta de F1 0,70 (F1 exato \ieExTot).
+
+Dos resultados tiramos três conclusões que a Reitoria pode pôr em prática:
+
+\begin{enumerate}
+\item \emph{A atribuição automática da escola pode apoiar a catalogação, com revisão humana nas
+áreas de fronteira e retreino periódico.} O modelo tem uma accuracy de \accTesteSVC no teste, mas os erros
+concentram-se em trabalhos interdisciplinares, e o desempenho cai em dados mais recentes
+(\fTemporal contra \fAleatoria). A Reitoria deve usá-lo para sugerir, não para decidir, retreiná-lo
+regularmente e aceitar mais de uma escola por documento.
+\item \emph{A composição temática é estável; a descida dos materiais é o único sinal robusto.}
+Decisões de financiamento ou de oferta formativa não devem apoiar-se em «temas em alta» destes
+dados: com correção para comparações múltiplas só o T0 muda, e o sinal depende da inclusão dos
+relatórios de estágio.
+\item \emph{A qualidade dos metadados do repositório limita qualquer análise.} \pctSemLicenca\% dos
+documentos não indicam licença, há relatórios de estágio não identificados no nome do grau e
+\nMencoes resumos repetiam o nome do curso. Uma política de depósito com campos obrigatórios
+(licença, tipo de documento, área) teria mais impacto do que um modelo melhor.
+\end{enumerate}
+A extração de entidades ainda não serve para um mapa automático de colaborações (organizações com
+F1 \ieExORG); pode servir para pré-preencher fichas que alguém revê.
+
+\subsection{Custo computacional}
+Tudo correu em CPU (\cpusCusto~núcleos lógicos, \ramCusto~GB), sem serviços externos e com custo em
+euros nulo (Tabela~\ref{tab:custo}). O LinearSVC treina em \treinoSVC~s; a Regressão Logística
+precisa de \treinoRL~s e de mais \memRL~MB de memória para o mesmo F1. A preparação de 1\,000
+resumos novos leva cerca de \spacySegPorMil~s no spaCy e \embSegPorMil~s nos embeddings, e a
+extração de informação \ieSegPorMil~s. O pico de memória foi de \picoMemGB~GB, dentro dos 7~GB da
+máquina de referência. Para a Reitoria, o modelo principal é barato de manter: o custo está na
+preparação do texto, não no classificador.
+
+\begin{table}[t]
+\centering
+\caption{Custo computacional (CPU; tempos no desenvolvimento). A extração de informação não é
+treinada (só tem tempo de inferência); nos tópicos, o tempo de treino é o do ajuste do modelo, que
+não tem passo de inferência separado.}
+\label{tab:custo}
+\resizebox{\textwidth}{!}{\input{\res/tabelas/custo.tex}}
+\end{table}
+
+% -------------------------------------------------------------------------------------
+\section{Considerações éticas e limitações}\label{sec:etica}
+
+\textbf{Base legal e licenças.} A prospeção de textos e dados para investigação científica está
+prevista no art.~3.º da Diretiva (UE) 2019/790~\cite{diretiva2019790}, transposta pelo
+Decreto-Lei n.º 47/2023~\cite{dl472023} para o art.~75.º, n.º~2, alínea~v) do Código do Direito
+de Autor, que inclui expressamente as universidades entre os organismos de investigação. O
+art.~76.º, n.º~4, exige que as cópias sejam guardadas com segurança adequada e permite
+conservá-las para verificar os resultados; por isso os dados ficam num repositório privado e o
+que se publica são os scripts e a lista de identificadores.
+
+\textbf{Dados pessoais (RGPD).} Os resumos são obras com autor identificável, por isso o corpus está pseudonimizado, não anonimizado. Os nomes dos autores e orientadores e a nota final são
+descartados na construção do corpus; a extração não devolve pessoas; a medição do mesmo autor nos
+dois lados da divisão usou um \emph{hash} calculado só em memória.
+
+\textbf{Enviesamentos.} O corpus representa só o que está em acesso aberto (\nSemAcessoAberto
+registos foram excluídos por embargo ou restrição), o que pode sub-representar áreas com mais
+trabalhos confidenciais. O desempenho é desigual entre escolas, pior nas pequenas e nas
+interdisciplinares, e as ferramentas foram pensadas para o português europeu, enquanto parte dos
+resumos está em português do Brasil.
+
+\textbf{Riscos de uso indevido.} Rankings de escolas ou de orientadores, avaliação de estudantes ou
+de investigadores e decisões de financiamento com base nas tendências. Recomendamos o uso só em
+agregado, com uma pessoa a decidir e com a incerteza sempre visível.
+
+\textbf{Regulamento da Inteligência Artificial.} Como ferramenta de mapeamento agregado, o sistema
+não está nos domínios de risco elevado do Anexo III do Regulamento (UE) 2024/1689
+\cite{regulamento2024ia}: é de risco mínimo. Passaria a risco elevado se fosse usado para avaliar
+estudantes ou o acesso a formação (Anexo III, ponto 3) ou para decisões sobre trabalhadores
+(ponto 4). O Regulamento (UE) 2026/1744~\cite{regulamento20261744} adiou essas obrigações para
+2 de dezembro de 2027 e reescreveu o art.~4.º: quem usa sistemas de IA deve adotar medidas para
+promover a literacia em IA do seu pessoal, sem um nível mínimo exigido.
+
+\textbf{Limitações.} 70 dos 100 documentos da extração têm um só anotador. Na correspondência
+parcial, cada entidade de referência fica com a primeira previsão que se lhe sobrepõe; um
+emparelhamento ótimo daria o mesmo número de acertos ou mais, pelo que o F1 parcial pode estar
+ligeiramente subestimado. O modelo de tópicos só se reproduz exatamente na máquina onde foi ajustado (UMAP); a demonstração usa o modelo guardado. A reprodução completa da tabela principal noutra máquina deu o mesmo F1-macro em \nModelosIguais dos \nModelos modelos, incluindo o principal; a Regressão Logística sobre embeddings deu \fReproRLEmb em vez de \fTesteRLEmb, dentro do intervalo de confiança, provavelmente por diferenças numéricas no cálculo dos embeddings. Há relatórios de estágio não identificados no nome do grau, o I3Bs tem documentos a mais para ser ignorado e a menos para ser avaliado, e a análise representa os resumos em acesso aberto, não toda a produção da universidade.
+
+% -------------------------------------------------------------------------------------
+\section{Conclusões e trabalho futuro}
+É possível atribuir automaticamente a escola de uma dissertação a partir do resumo com um modelo
+simples e barato (F1-macro \fTesteSVC), e o TF-IDF supera os embeddings de frases multilingues
+nesta tarefa. A investigação de mestrado e doutoramento da UMinho organiza-se em \kTopicos temas
+legíveis, com uma composição estável entre 2012 e 2025, exceto a descida dos materiais. A extração
+de entidades por regras fica abaixo da concordância humana e precisa de revisão. Os erros mais
+frequentes mostram que uma etiqueta única por documento é demasiado rígida para a investigação
+interdisciplinar.
+
+Como trabalho futuro: classificação com várias etiquetas por documento; afinação de um modelo para
+o português europeu (Albertina) com GPU; comparação com um modelo de linguagem em \emph{zero-shot}
+no mesmo teste; uma segunda anotação dos 70 documentos com um só anotador; e monitorização do
+modelo à medida que entram documentos novos.
+
+% -------------------------------------------------------------------------------------
+\bibliographystyle{splncs04}
+\bibliography{referencias}
+
+% -------------------------------------------------------------------------------------
+\clearpage
+\appendix
+\section{Avaliação pelos pares}
+\begin{tabular}{llr}
+\toprule
+Número & Nome & Delta \\
+\midrule
+PG62360 & António Mussolovela & 0 \\
+PG65404 & Diogo Cardoso & 0 \\
+PG62404 & Gonçalo Corais & 0 \\
+PG64177 & Nuno Soares & 0 \\
+\bottomrule
+\end{tabular}
+
+\section{Declaração de utilização de assistentes de IA}
+
+\paragraph{Ferramentas e usos.} Usámos o Claude Code (modelo Claude Opus 5.5, Anthropic) como ferramenta de apoio nas seguintes tarefas, executadas sob orientação e supervisão do grupo, que reviu e validou todos os resultados:
+\begin{itemize}
+  \item Apoio na escrita e revisão de código;
+  \item Auxílio na identificação e depuração de erros de implementação;
+  \item Apoio na síntese e interpretação dos resultados, na sugestão inicial de rótulos para os tópicos (após rotulagem independente) e na proposta inicial de exemplos de leitura e pontos de conclusão, posteriormente discutidos, revistos e decididos por consenso pelo grupo;
+  \item Apoio na pesquisa de referências (todas verificadas pelo grupo nas fontes originais);
+  \item Redação de um rascunho inicial do artigo e revisão linguística, revistos e editados pelo grupo.
+\end{itemize}
+O assistente não foi utilizado nas anotações manuais de referência da extração de informação, na leitura e categorização dos casos de falha nem na definição do desenho experimental.
+
+\paragraph{Um caso concreto de erro.} Ao pedirmos que removesse dos resumos as menções ao curso («Mestrado em...»), para evitar fugas do rótulo, a expressão regular escrita pelo assistente passou, depois de uma primeira correção, a apagar até 120 caracteres até à pontuação seguinte: em 654 resumos do desenvolvimento, apagou conteúdo (por exemplo, a frase sobre o objetivo do estudo), e noutros 204 deixou parte do nome do curso. O código corria e o corpus parecia correto. Demos por isso ao reconstruir o texto original e comparar cada remoção com o nome do curso do próprio documento; a primeira correção tinha sido testada num só exemplo. A remoção passou a usar a lista dos nomes de curso conhecidos, e o corpus foi reconstruído antes de qualquer modelo. A ablação (Tabela~\ref{tab:ablacao}) mede o efeito da remoção. Os restantes casos estão registados no repositório (\texttt{docs/registo\_ia.md}).
+
+\section{Declaração de integridade}
+Os autores declaram ter atuado com integridade na realização deste trabalho, não tendo recorrido a
+práticas de plágio nem a qualquer forma de utilização indevida de informação ou de falsificação de
+resultados em nenhuma etapa da sua elaboração, e que o uso de assistentes de IA está declarado no
+anexo anterior. Declaram ainda conhecer e respeitar o Código de Conduta Ética da Universidade do
+Minho.
+
+\end{document}

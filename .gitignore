@@ -1,0 +1,17 @@
+# Repositório público: os dados (com os resumos) e os modelos não vão para o git; ficam num
+# repositório privado do grupo. Aqui só ficam os IDs (data/splits/, data_manifest/) e os scripts.
+data/raw/
+data/processed/
+data/interim/
+models/
+
+# Python
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+
+# Zip da entrega (gerado por src/apresentacao/zip_entrega.py)
+entrega/
+
+# Material das aulas e enunciado (do docente; não vai para o GitHub)
+aulas/

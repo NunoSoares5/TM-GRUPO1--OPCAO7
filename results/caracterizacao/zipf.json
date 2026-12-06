@@ -1,0 +1,32 @@
+{
+  "tokens": 5908611,
+  "vocabulario": 92132,
+  "hapax": 34925,
+  "hapax_%_vocabulario": 37.9,
+  "declive": -1.409,
+  "intercepto_log10": 7.111,
+  "r2": 0.982,
+  "intervalo_ajuste": "ranks 1–32967 (f >= 5)",
+  "top20": [
+    "de",
+    "a",
+    "e",
+    "o",
+    "que",
+    "da",
+    "do",
+    "para",
+    "em",
+    "os",
+    "com",
+    "uma",
+    "se",
+    "um",
+    "as",
+    "no",
+    "dos",
+    "na",
+    "como",
+    "das"
+  ]
+}

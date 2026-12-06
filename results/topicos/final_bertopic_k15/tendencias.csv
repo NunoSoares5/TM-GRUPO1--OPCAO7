@@ -1,0 +1,16 @@
+topico,tendencia,p,sen_pp_por_ano,proporcao_inicio_%,proporcao_fim_%,q_fdr,significativa,tendencia_sem_relatorios,p_sem_relatorios,sen_pp_por_ano_sem_relatorios,proporcao_inicio_%_sem_relatorios,proporcao_fim_%_sem_relatorios,q_fdr_sem_relatorios,significativa_sem_relatorios
+0,decreasing,0.0015,-0.6588,11.3372,6.4568,0.0225,True,decreasing,0.0044,-0.5047,12.1875,7.9365,0.0663,False
+1,no trend,0.9128,0.0062,11.7733,9.0395,0.9128,False,no trend,0.0798,-0.146,10.625,5.8532,0.1885,False
+2,increasing,0.0487,0.2448,3.9244,8.4746,0.1995,False,no trend,0.1005,0.1832,3.5937,6.746,0.1885,False
+3,no trend,0.1889,0.1277,9.0116,9.6852,0.2833,False,no trend,0.1253,0.2073,9.6875,11.5079,0.2089,False
+4,no trend,0.0798,0.2029,5.814,6.2954,0.1995,False,decreasing,0.0118,-0.1153,3.9062,1.2897,0.0806,False
+5,no trend,0.5112,0.0477,4.6512,6.3761,0.5899,False,no trend,0.2736,0.12,3.5937,6.6468,0.3156,False
+6,no trend,0.5841,-0.045,3.6337,5.0847,0.6258,False,no trend,0.7426,-0.0232,3.9062,5.4563,0.7956,False
+7,no trend,0.5112,-0.0333,6.8314,6.134,0.5899,False,no trend,0.1889,-0.0652,7.3438,6.25,0.2576,False
+8,decreasing,0.0285,-0.28,8.2849,5.0847,0.1995,False,no trend,0.1005,-0.2051,8.9062,6.25,0.1885,False
+9,no trend,0.1546,0.0876,8.4302,9.3624,0.2833,False,increasing,0.0215,0.1664,9.0625,11.2103,0.0806,False
+10,no trend,0.1889,-0.1181,5.9593,4.5198,0.2833,False,no trend,0.2284,-0.1036,6.4062,5.0595,0.2855,False
+11,no trend,0.0798,0.1343,4.6512,6.3761,0.1995,False,increasing,0.0215,0.2344,5.0,7.6389,0.0806,False
+12,no trend,0.4434,0.0567,6.686,6.699,0.5899,False,no trend,0.1546,0.1467,6.875,7.6389,0.2319,False
+13,no trend,0.1253,0.1761,5.0872,6.2147,0.2685,False,no trend,0.0627,0.1968,5.3125,7.3413,0.1881,False
+14,no trend,0.0798,0.0822,3.9244,4.1969,0.1995,False,no trend,0.8267,0.0207,3.5937,3.1746,0.8267,False

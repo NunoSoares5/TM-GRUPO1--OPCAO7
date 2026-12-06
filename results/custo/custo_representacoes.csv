@@ -1,0 +1,3 @@
+etapa,inferencia_s_por_1000_docs_dev,inferencia_s_por_1000_docs_teste,nota
+pré-processamento (spaCy pt_core_news_lg),36.2,29.5,inclui os títulos e as palavras-chave no dev
+embeddings (paraphrase-multilingual-MiniLM-L12-v2),85.9,95.3,4.75 blocos de 128 tokens por resumo; 6 threads

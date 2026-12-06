@@ -1,0 +1,7 @@
+etapa,tokens,vocabulario,hapax,vocabulario_vs_anterior_%
+texto separado por espaços,4698391,209807,117302,
+"tokenização spaCy, minúsculas, >= 2 letras",4153328,92838,38877,-55.8
++ normalização AO90,4153328,92500,38875,-0.4
++ stopwords NLTK,2633310,92292,38871,-0.2
++ stemming RSLP,2633310,52244,23015,-43.4
++ lematização spaCy (em vez do stemming),2633310,73259,33061,-20.6

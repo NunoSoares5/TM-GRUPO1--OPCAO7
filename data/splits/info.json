@@ -1,0 +1,22 @@
+{
+  "criado": "2026-11-04",
+  "seed": 42,
+  "selecao": {
+    "acesso": [
+      "openAccess"
+    ],
+    "anos": [
+      2012,
+      2025
+    ],
+    "tipos": [
+      "mestrado",
+      "doutoramento"
+    ],
+    "relatorios_estagio": true,
+    "excluir_escolas": []
+  },
+  "min_palavras": 50,
+  "n_dev": 15312,
+  "n_test": 3829
+}

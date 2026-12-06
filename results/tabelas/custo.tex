@@ -1,0 +1,15 @@
+\begin{tabular}{lrrrr}
+\toprule
+Tarefa & Treino (s) & Inferência (s/1000 docs) & Memória acima da base (MB) & Disco (MB) \\
+\midrule
+Baseline (classe maioritária) & 0{,}00 & 0{,}000 & $-$53 & 0{,}0 \\
+Baseline (estratificada) & 0{,}01 & 0{,}001 & $-$7 & 0{,}0 \\
+Complement NB (TF-IDF) & 6{,}29 & 0{,}308 & 265 & 69{,}5 \\
+Regressão Logística (TF-IDF) & 52{,}98 & 0{,}257 & 1204 & 37{,}8 \\
+LinearSVC (TF-IDF) & 7{,}58 & 0{,}254 & 229 & 37{,}8 \\
+Regressão Logística (embeddings) & 3{,}99 & 0{,}002 & 40 & 0{,}0 \\
+LinearSVC (TF-IDF + embeddings) & 19{,}04 & 0{,}263 & 415 & 37{,}8 \\
+Extração de informação (regras v2) & — & 54{,}600 & 1222 & — \\
+Tópicos (BERTopic, k = 15) & 47{,}50 & — & 267 & — \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,24 @@
+{
+  "data": "2026-11-22T15:16:24",
+  "commit": "91b003c (com alterações por fazer commit)",
+  "seed": 42,
+  "cv": {
+    "n_folds": 5,
+    "n_jobs": 4
+  },
+  "texto": {
+    "campo": "resumo_pt",
+    "forma": "lema",
+    "ao90": true,
+    "stopwords": true
+  },
+  "embeddings": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "classes_pequenas": [
+    "Escola Superior de Enfermagem",
+    "Instituto de Investigação I3Bs"
+  ],
+  "documentos_dev": 15312,
+  "melhor_modelo": "linear_svc",
+  "duracao_min": 12.7,
+  "nota": "CV usada para afinar: o score da melhor combinação é otimista"
+}
